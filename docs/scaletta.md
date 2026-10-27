@@ -135,31 +135,35 @@ Il filo narrativo è il **Talk** dell'app Contoso Conf (agenda, dettaglio, form 
 
 **Demo 1 – Post-Redirect-Get con TempData (2')**
 
-Chiude il cliffhanger dell'Atto 2. Nessuna registrazione extra: TempData arriva con `AddRazorComponents()`, salvato in un cookie cifrato con Data Protection.
+Chiude il cliffhanger dell'Atto 2. Nessuna registrazione extra: TempData arriva con `AddRazorComponents()`, salvato in un cookie cifrato con Data Protection (`.AspNetCore.Components.TempData`).
+
+Chi scrive è la pagina del form (`TalkFeedback.razor`):
 
 ```
-@code {
-    [SupplyParameterFromTempData(Name = "flash")]
-    public string? Flash { get; set; }
+[SupplyParameterFromTempData]
+public string? Flash { get; set; }
 
-    private string? notice;
-
-    protected override void OnInitialized()
-    {
-        notice = Flash;   // lo leggo una volta
-        Flash = null;     // evito che venga riscritto a fine richiesta
-    }
-
-    private void Save()
-    {
-        // ... salvataggio
-        Flash = "Grazie per il tuo feedback!";
-        Navigation.NavigateTo($"/talks/{Id}", forceLoad: true);
-    }
+private async Task SaveAsync()
+{
+    // ... salvataggio
+    Flash = "Grazie per il tuo feedback!";   // era TempData["Flash"] = ...
+    Navigation.NavigateTo($"/talks/{Id}");
 }
 ```
 
-Per chi vuole il controllo fine c'è `ITempData` come parametro a cascata, con `Get`, `Peek` e `Keep` come in MVC.
+Chi legge è un componente nel layout (`FlashMessage.razor`), con `ITempData` a cascata:
+
+```
+[CascadingParameter]
+public ITempData? TempData { get; set; }
+
+protected override void OnInitialized()
+{
+    notice = TempData?.Get("Flash") as string;   // Get, Peek, Keep: come in MVC
+}
+```
+
+Perché il lettore non usa l'attributo: `[SupplyParameterFromTempData]` riscrive in TempData il valore della proprietà a fine richiesta. Il layout viene renderizzato anche durante il POST, quindi un `FlashMessage` con l'attributo riscriverebbe `null` sopra il messaggio appena scritto dalla pagina, e il flash sparirebbe senza errori. Inoltre due componenti non possono legarsi alla stessa chiave: la seconda sottoscrizione lancia `InvalidOperationException`. Regola pratica: l'attributo per chi scrive (o per una pagina che legge e scrive la sua chiave), `ITempData` per chi legge in un componente condiviso.
 
 **Demo 2 – "La mia agenda" in Session (2')**
 
@@ -245,7 +249,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 | `03-components` | `SpeakerCard` (un componente con `ChildContent` al posto del View Component con due view), `FeedbackItem`, `AgendaButton`; il corpo del dettaglio diventa `TalkDetails.razor`, ancora ospitato da `Details.cshtml` | Atto 2b |
 | `04-routing` | Stessi URL, ora serviti da componenti: `/` (`Home.razor`) e `/talks/{id:int}` (`TalkDetails.razor` con `@page`, dati in `OnInitializedAsync`); `HomeController.Index` e `TalksController.Details` cancellati; 404 unico con `NavigationManager.NotFound()` e `NotFoundPage` del Router, raggiunto anche dai `NotFound()` di MVC via `UseStatusCodePagesWithReExecute`; `FlashMessage.razor` legge a mano il TempData di MVC (ponte fino a `06-tempdata`) | Atto 2c |
 | `05-forms` | `/talks/{id:int}/feedback` diventa `TalkFeedback.razor`: `EditForm` con `FormName`, `[SupplyParameterFromForm]` sullo stesso `FeedbackInputModel`, `InputSelect`/`InputTextArea`/`InputText`, `<DisplayName>` nelle label, `FieldCssClassProvider` per le classi di Bootstrap, `NavigateTo` dopo il salvataggio con `BlazorDisableThrowNavigationException`; le action `Feedback` di MVC cancellate; il flash passa ancora dal TempData di MVC | Atto 2d |
-| `06-tempdata` | Flash con `[SupplyParameterFromTempData]` | Atto 3 |
+| `06-tempdata` | Flash con TempData di Blazor: `TalkFeedback.razor` scrive con `[SupplyParameterFromTempData]`, `FlashMessage.razor` nel layout legge con `ITempData.Get`; il layout legge anche il TempData di MVC, perché `MyAgendaController` lo scrive ancora (due store separati) | Atto 3 |
 | `07-session` | "La mia agenda" con `[SupplyParameterFromSession]` | Atto 3 |
 | `08-client-validation` | jQuery rimosso, validazione nativa | Atto 3 |
 | `09-quickgrid` | Agenda con QuickGrid e stato in URL | Atto 3 (opzionale) |
@@ -274,11 +278,11 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 
 **Trappole da evitare dal vivo**
 
-- La riscrittura a fine richiesta di `[SupplyParameterFromTempData]`: se non azzerate la proprietà dopo averla letta, il messaggio ricompare al refresh successivo. Fatelo vedere apposta: è un ottimo momento didattico.
 - `UseSession()` dopo `MapRazorComponents`: la Session non arriva e la demo fallisce in silenzio.
 - Route duplicate tra un controller e una pagina `@page` durante la transizione: eccezione di ambiguità a runtime.
 - Classi custom in Session o TempData: non sono supportate, salvate i singoli campi.
-- TempData tra MVC e Blazor durante la transizione: i cookie hanno nomi diversi, quindi un flash scritto da un controller potrebbe non arrivare a un componente. Da provare sull'SDK finale (vedi [novita-aspnetcore-9-10-11.md](novita-aspnetcore-9-10-11.md)).
+- TempData tra MVC e Blazor durante la transizione: **sono due store separati** (verificato su RC3). MVC usa il cookie `.AspNetCore.Mvc.CookieTempDataProvider`, Blazor `.AspNetCore.Components.TempData`. Un flash scritto da un controller non arriva a una pagina Blazor e viceversa: compare in ritardo, alla prima pagina dell'altro mondo. In `06-tempdata` il layout Blazor legge anche il TempData di MVC con `ITempDataDictionaryFactory`, finché `MyAgendaController` non diventa una pagina in `07-session`.
+- `[SupplyParameterFromTempData]` in un componente del layout: riscrive la proprietà a fine richiesta e cancella il flash appena scritto da una pagina durante il POST. Nel layout si legge con `ITempData.Get`.
 - Classi CSS della validazione: Blazor usa `invalid`/`valid`, MVC `input-validation-error`, Bootstrap `is-invalid`. In `05-forms` lo risolve un `FieldCssClassProvider`.
 - Feature uscite in preview e rinominate: la prima preview parlava di `EnvironmentBoundary`, la documentazione attuale di `EnvironmentView`. Verificate tutto sull'SDK con cui presentate.
 

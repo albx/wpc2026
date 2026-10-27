@@ -14,7 +14,7 @@ In una riga: .NET 9 sistema gli asset e la convivenza dei render mode, .NET 10 s
 
 ## Da verificare prima del talk
 
-- **TempData condiviso tra MVC e Blazor**: i cookie hanno nomi diversi, quindi un flash scritto da un controller potrebbe non essere letto da un componente. È cruciale per le tappe miste. Va provato sull'SDK finale.
+- **TempData condiviso tra MVC e Blazor**: verificato su RC3 il 27/10/2026, **non è condiviso**. MVC scrive `.AspNetCore.Mvc.CookieTempDataProvider`, Blazor `.AspNetCore.Components.TempData`; un flash scritto da un controller non arriva a un componente e viceversa. Vedi `06-tempdata` per il ponte usato durante la transizione.
 - **`UseAntiforgery()` in .NET 11**: è opzionale grazie al CSRF automatico, ma senza la chiamata i form Blazor non emettono più il token. Nell'app ibrida conviene tenerlo, quindi va corretta la frase della scaletta "non serve nemmeno `app.UseAntiforgery()`".
 - **`BlazorDisableThrowNavigationException`**: il template lo attiva di default, ma un'app MVC migrata a mano deve aggiungerlo al `.csproj`.
 - **Classi CSS della validazione**: Blazor usa classi diverse da MVC (`input-validation-error` contro `invalid`), quindi il CSS dell'app va adattato.
@@ -76,7 +76,8 @@ I metodi sono `Get`, `Peek`, `Keep` e `Keep(string)`, con la stessa semantica di
 - Tipi supportati (gli stessi della Session): scalari (`string`, `int`, `bool`, `Guid`, `DateTime`, enum con underlying `int`) e le loro versioni nullable, `T[]`, `List<T>`, `HashSet<T>`, `Collection<T>`, `Dictionary<string,T>`, `object[]`. Classi custom no. Un tipo non supportato fallisce quando la response viene persistita, quindi anche dopo il render.
 - Limite di 4 KB per cookie (il chunking è automatico). Con streaming SSR il cookie non può essere scritto dopo l'inizio della response: in quel caso serve il provider su Session.
 - Nell'esempio della documentazione il redirect PRG usa `NavigationManager.NavigateTo(..., forceLoad: true)`.
-- Da verificare: se TempData di MVC e TempData di Blazor condividono i valori. Il cookie di default di Blazor ha un nome dedicato, quindi probabilmente no. È un punto critico se in demo un controller scrive TempData e una pagina Blazor lo legge.
+- Verificato su RC3: TempData di MVC e di Blazor **non** condividono i valori (due cookie, due store).
+- Verificato su RC3: `[SupplyParameterFromTempData]` riscrive a fine richiesta il valore della proprietà, anche se è `null`. Due componenti legati alla stessa chiave lanciano `InvalidOperationException` ("A callback is already registered for the TempData key").
 
 **Session in static SSR.** Richiede `AddDistributedMemoryCache()`, `AddSession()` e `app.UseSession()`, come in MVC. Poi:
 ```csharp
