@@ -1,0 +1,25 @@
+@inherits LayoutComponentBase
+
+<EnvironmentView Include="Development">
+    <div class="dev-banner">Ambiente di sviluppo – dati di test</div>
+</EnvironmentView>
+
+<header>
+    <NavBar />
+</header>
+
+<div class="container">
+    <main role="main" class="pb-3">
+        @Body
+    </main>
+</div>
+
+<footer class="border-top footer text-muted">
+    <div class="container">
+        &copy; 2026 - Contoso Conf, una conferenza immaginaria per la demo di WPC 2026
+    </div>
+</footer>
+
+<script src="@Assets["lib/bootstrap/dist/js/bootstrap.bundle.min.js"]"></script>
+@* Equivalente di @RenderSectionAsync("Scripts"): le pagine ci scrivono con <SectionContent SectionName="scripts">. *@
+<SectionOutlet SectionName="scripts" />

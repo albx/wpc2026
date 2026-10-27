@@ -76,3 +76,12 @@ body {
   color: #f5a623;
   letter-spacing: 0.1em;
 }
+
+/* Condiviso da _Layout.cshtml e MainLayout.razor (prima era CSS isolato di _Layout). */
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+}

@@ -83,6 +83,8 @@ Il filo narrativo è il **Talk** dell'app Contoso Conf (agenda, dettaglio, form 
 - `_Layout.cshtml` diventa `App.razor` (html, head, `<HeadOutlet />`, `<Routes />`) più `MainLayout.razor` con `@Body` al posto di `@RenderBody()`.
 - `ViewData["Title"]` diventa `<PageTitle>`; le section diventano `<HeadContent>` o `<SectionOutlet>`/`<SectionContent>`.
 - Momento "wow": stesso CSS, stesso Bootstrap. Si naviga tra una pagina MVC e una Blazor e il pubblico non vede differenze. Chiedete in sala quale delle due è Blazor.
+- Trappola che si vede davvero: il footer MVC era posizionato con CSS isolato (`_Layout.cshtml.css`), che non vale per `MainLayout.razor`. La regola passa in `site.css`.
+- `NavLink` usato via tag helper dentro `_Layout.cshtml` evidenzia la voce attiva anche nelle pagine MVC: un piccolo guadagno immediato.
 - Trappola da mostrare: durante la transizione i layout sono due. Estraete la navbar in un componente e usatelo anche dentro `_Layout.cshtml` con il tag helper: una sola fonte di verità.
 
 **Tappa B – View e partial diventano componenti (5')**
@@ -234,7 +236,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 | --- | --- | --- |
 | `00-mvc` | App MVC originale (tag già creato) | Apertura |
 | `01-hosting` | `AddRazorComponents`, `TrackBadge` nella Home MVC, `/info` come prima pagina `@page` (il commit precedente la serve con `RazorComponentResult`) | Atto 1 |
-| `02-layout` | `App.razor` + `MainLayout.razor` | Atto 2a |
+| `02-layout` | `MainLayout.razor` con `<EnvironmentView>` e `<SectionOutlet>`, `<BasePath />` e `@Assets[...]` in `App.razor`, navbar estratta in `NavBar.razor` e usata anche da `_Layout.cshtml` | Atto 2a |
 | `03-components` | `SpeakerCard` e `FeedbackItem` come componenti | Atto 2b |
 | `04-routing` | Controller rimossi, stessi URL | Atto 2c |
 | `05-forms` | Form di feedback con `EditForm` | Atto 2d |
