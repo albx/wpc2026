@@ -6,7 +6,7 @@ Le tre frasi che il pubblico deve ricordare:
 
 1. **Quando migrare**: quando servono componenti riusabili, interattività "a isole" o un team che oggi duplica UI tra view, partial e JavaScript.
 2. **Quando non migrare**: app stabili e in manutenzione, API pure, o team senza motivazione di prodotto. "Funziona e nessuno la tocca" è un ottimo motivo per lasciarla.
-3. **Perché è sempre più facile**: dal .NET 8 si convive nello stesso progetto; con .NET 11 lo static SSR copre i pattern di MVC (PRG con TempData, wizard in Session, validazione unobtrusive, griglie con stato in URL).
+3. **Perché è sempre più facile**: dal .NET 8 si convive nello stesso progetto; con .NET 11 lo static SSR copre i pattern di MVC (PRG con TempData, stato utente in Session, validazione unobtrusive, griglie con stato in URL).
 
 Tesi in una riga per la slide di apertura: *non devi scegliere tra MVC e Blazor, devi scegliere l'ordine delle pagine.*
 
@@ -64,9 +64,9 @@ app.Run();
 
 Poi tre modi di far entrare un componente, in ordine di "coraggio":
 
-1. **Componente dentro una view esistente** con il Component Tag Helper: `<component type="typeof(OrderSummary)" render-mode="Static" />`. Zero rischi, la view resta MVC.
-2. **Controller che restituisce un componente**: `return new RazorComponentResult<OrderDetails>(new { Id = id });`. Il routing resta quello di MVC, cambia solo il rendering.
-3. **Pagina routable** con `@page "/orders/{id:int}"`. Il controller si può cancellare.
+1. **Componente dentro una view esistente** con il Component Tag Helper: `<component type="typeof(TrackBadge)" render-mode="Static" />`. Zero rischi, la view resta MVC.
+2. **Controller che restituisce un componente**: `return new RazorComponentResult<TalkDetails>(new { Id = id });`. Il routing resta quello di MVC, cambia solo il rendering.
+3. **Pagina routable** con `@page "/talks/{id:int}"`. Il controller si può cancellare.
 
 **Cosa dire sul deploy** (un minuto, è la domanda che arriva sempre):
 
@@ -76,7 +76,7 @@ Poi tre modi di far entrare un componente, in ordine di "coraggio":
 
 ## Atto 2 – La migrazione tappa per tappa
 
-Il filo narrativo è una sola pagina "Ordini" (lista, dettaglio, modifica) che passa da MVC a Blazor senza cambiare URL. A ogni tappa la stessa domanda al pubblico: *quante righe sono cambiate davvero?* La risposta, quasi sempre, è "poche": Razor è lo stesso linguaggio, cambia il contenitore.
+Il filo narrativo è il **Talk** dell'app Contoso Conf (agenda, dettaglio, form di feedback) che passa da MVC a Blazor senza cambiare URL. A ogni tappa la stessa domanda al pubblico: *quante righe sono cambiate davvero?* La risposta, quasi sempre, è "poche": Razor è lo stesso linguaggio, cambia il contenitore.
 
 **Tappa A – Layout (4')**
 
@@ -87,22 +87,22 @@ Il filo narrativo è una sola pagina "Ordini" (lista, dettaglio, modifica) che p
 
 **Tappa B – View e partial diventano componenti (5')**
 
-- `@model OrderViewModel` diventa una proprietà del componente; il caricamento dati passa dall'action a `OnInitializedAsync` con il servizio iniettato (`@inject IOrderService Orders`).
-- Una partial view o un View Component diventa un componente con `[Parameter]`. Qui si vede il primo guadagno reale: la componibilità (`RenderFragment`, `ChildContent`) che le partial non hanno mai avuto.
-- Il markup si copia quasi riga per riga: `@foreach`, `@if`, `@Model.X` diventa `@order.X`.
+- `@model TalkDetailsViewModel` diventa una proprietà del componente; il caricamento dati passa dall'action a `OnInitializedAsync` con il `DbContext` iniettato (`@inject ConferenceDbContext Db`).
+- Il View Component `SpeakerCard` (due view, `Default` e `Compact`) e la partial `_FeedbackItem` diventano componenti con `[Parameter]`. Qui si vede il primo guadagno reale: la variante compatta sparisce grazie a uno slot `ChildContent` facoltativo, una componibilità che partial e View Component non hanno mai avuto.
+- Il markup si copia quasi riga per riga: `@foreach`, `@if`, `@Model.Talk.X` diventa `@talk.X`.
 
 **Tappa C – Routing (3')**
 
-- `[Route("orders/{id:int}")]` diventa `@page "/orders/{id:int}"`, con gli stessi vincoli.
+- `[Route("talks")]` + `[HttpGet("{id:int}")]` diventano `@page "/talks/{id:int}"`, con gli stessi vincoli.
 - Si cancella l'action del controller e lo stesso URL viene servito dal componente: bookmark, link esterni e SEO non se ne accorgono. Attenzione alle route duplicate tra controller e componente.
 - `asp-action` diventa un normale `href`; `RedirectToAction` diventa `NavigationManager.NavigateTo`; `return NotFound()` diventa `NavigationManager.NotFound()` (dal .NET 10).
 
 **Tappa D – Form e validazione (6')**
 
 - Il ViewModel con `[Required]`, `[StringLength]`, `[Display]` **si riusa identico**: è il momento più convincente della demo.
-- `<form asp-action>` + `asp-for` + `asp-validation-for` diventano `<EditForm FormName="order">`, `InputText @bind-Value`, `<ValidationMessage>`. Il binding del POST passa da `[FromForm]` a `[SupplyParameterFromForm]`.
-- L'antiforgery è automatico; in .NET 11 non serve nemmeno `app.UseAntiforgery()`.
-- Chiudete con un cliffhanger: dopo il salvataggio si fa redirect alla lista. E il messaggio "Ordine salvato" che in MVC era una riga di TempData? Fino al .NET 10 qui serviva un workaround. Si passa all'Atto 3.
+- `<form asp-action>` + `asp-for` + `asp-validation-for` diventano `<EditForm FormName="feedback">`, `InputSelect`/`InputTextArea`/`InputText` con `@bind-Value`, `<ValidationMessage>`. Il binding del POST passa da `[FromForm]` a `[SupplyParameterFromForm]`.
+- L'antiforgery è automatico. In .NET 11 `app.UseAntiforgery()` è opzionale grazie al CSRF basato su `Sec-Fetch-Site`, ma senza quella chiamata i form Blazor non emettono più il token: nell'app ibrida lo teniamo.
+- Chiudete con un cliffhanger: dopo l'invio si fa redirect al dettaglio del talk. E il messaggio "Grazie per il tuo feedback!" che in MVC era una riga di TempData? Fino al .NET 10 qui serviva un workaround. Si passa all'Atto 3.
 
 **Tabella di conversione (da mettere in slide o in un handout)**
 
@@ -146,15 +146,15 @@ Chiude il cliffhanger dell'Atto 2. Nessuna registrazione extra: TempData arriva 
     private void Save()
     {
         // ... salvataggio
-        Flash = "Ordine salvato";
-        Navigation.NavigateTo("/orders", forceLoad: true);
+        Flash = "Grazie per il tuo feedback!";
+        Navigation.NavigateTo($"/talks/{Id}", forceLoad: true);
     }
 }
 ```
 
 Per chi vuole il controllo fine c'è `ITempData` come parametro a cascata, con `Get`, `Peek` e `Keep` come in MVC.
 
-**Demo 2 – Wizard o carrello in Session (2')**
+**Demo 2 – "La mia agenda" in Session (2')**
 
 ```csharp
 builder.Services.AddDistributedMemoryCache();
@@ -165,11 +165,11 @@ app.UseSession();   // prima di MapRazorComponents
 ```
 
 ```
-[SupplyParameterFromSession(Name = "wizard_step")]
-public int? Step { get; set; }
+[SupplyParameterFromSession(Name = "my_agenda")]
+public List<int>? MyAgenda { get; set; }
 ```
 
-Differenza da sottolineare: TempData si cancella dopo la lettura, Session no; resta fino al timeout di inattività (20 minuti di default).
+Il "prima/dopo": in MVC `MyAgendaSession` serializza a mano la lista di id in JSON; in Blazor sparisce. Differenza da sottolineare: TempData si cancella dopo la lettura, Session no; resta fino al timeout di inattività (20 minuti di default). Con più form "★ Aggiungi" nella stessa pagina serve un `FormName` univoco per riga.
 
 **Demo 3 – Validazione client-side senza jQuery (2')**
 
@@ -177,7 +177,7 @@ Si tolgono `jquery.validate` e `jquery.validate.unobtrusive` dal layout. Il form
 
 **Demo 4 – opzionale, se avanza tempo: QuickGrid con stato nell'URL (1')**
 
-In .NET 11 paginazione e ordinamento di `QuickGrid` finiscono in query string (`?page=2&sort=Name&direction=asc`) e funzionano in static SSR senza interattività. È il sostituto diretto della classica tabella MVC paginata a mano.
+In .NET 11 paginazione e ordinamento di `QuickGrid` finiscono in query string (`?page=2&sort=Titolo&direction=asc`) e funzionano in static SSR senza interattività. È il sostituto diretto della classica tabella MVC paginata a mano.
 
 **Limiti da dire ad alta voce** (la credibilità del talk dipende da questo):
 
@@ -216,30 +216,32 @@ Il quadrante evidenziato è il caso del talk: l'app demo parte in basso a sinist
 
 ## App demo e preparazione dell'hands-on
 
-Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 11 abbia un equivalente MVC da sostituire sul palco. Proposta: **gestione ordini** con EF Core su SQLite, Bootstrap, jQuery Validation, un messaggio flash in TempData dopo il salvataggio e un carrello o wizard in Session.
+Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 11 abbia un equivalente MVC da sostituire sul palco. Dominio scelto: **gestione conferenze** (vedi [proposals.md](proposals.md)). L'app è `src/Conference.Web`, il sito pubblico di "Contoso Conf 2026", con EF Core su SQLite, Bootstrap, jQuery Validation, un messaggio flash in TempData dopo il feedback e "La mia agenda" in Session.
 
 **Pagine dell'app di partenza (tutta MVC)**
 
-- Lista ordini paginata e ordinabile a mano via query string (diventerà QuickGrid).
-- Dettaglio ordine con una partial per le righe (diventerà componente).
-- Modifica ordine con form, DataAnnotations e validazione unobtrusive (diventerà `EditForm`).
-- Wizard "nuovo ordine" in 3 passi con stato in Session (diventerà `[SupplyParameterFromSession]`).
+- `/`: home con i badge delle track scritti a mano (diventeranno il componente `TrackBadge`).
+- `/talks`: agenda paginata e ordinabile a mano via query string (diventerà QuickGrid).
+- `/talks/{id:int}`: dettaglio con il View Component `SpeakerCard` e la partial `_FeedbackItem` (diventeranno componenti).
+- `/talks/{id:int}/feedback`: form con DataAnnotations e validazione unobtrusive, poi PRG con flash in TempData (diventerà `EditForm` + `[SupplyParameterFromTempData]`).
+- `/my-agenda`: "La mia agenda" in Session con serializzazione JSON manuale (diventerà `[SupplyParameterFromSession]`).
+- `/talks/999`: `NotFound()` con pagina 404 (diventerà `NavigationManager.NotFound()`).
 - Un `<environment>` nel layout per il banner di sviluppo (diventerà `<EnvironmentView>`).
 
 **Un tag Git per ogni tappa**, così se una demo sfora si fa checkout del tag successivo e si riparte:
 
 | Tag | Stato del codice | Tappa del talk |
 | --- | --- | --- |
-| `00-mvc` | App MVC originale | Apertura |
+| `00-mvc` | App MVC originale (tag già creato) | Apertura |
 | `01-hosting` | `AddRazorComponents` + prima pagina `@page` | Atto 1 |
 | `02-layout` | `App.razor` + `MainLayout.razor` | Atto 2a |
-| `03-components` | Dettaglio e righe come componenti | Atto 2b |
+| `03-components` | `SpeakerCard` e `FeedbackItem` come componenti | Atto 2b |
 | `04-routing` | Controller rimossi, stessi URL | Atto 2c |
-| `05-forms` | Modifica con `EditForm` | Atto 2d |
+| `05-forms` | Form di feedback con `EditForm` | Atto 2d |
 | `06-tempdata` | Flash con `[SupplyParameterFromTempData]` | Atto 3 |
-| `07-session` | Wizard in Session | Atto 3 |
+| `07-session` | "La mia agenda" con `[SupplyParameterFromSession]` | Atto 3 |
 | `08-client-validation` | jQuery rimosso, validazione nativa | Atto 3 |
-| `09-quickgrid` | Lista con QuickGrid e stato in URL | Atto 3 (opzionale) |
+| `09-quickgrid` | Agenda con QuickGrid e stato in URL | Atto 3 (opzionale) |
 
 **Checklist tecnica per il giorno del talk**
 
@@ -269,6 +271,8 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 - `UseSession()` dopo `MapRazorComponents`: la Session non arriva e la demo fallisce in silenzio.
 - Route duplicate tra un controller e una pagina `@page` durante la transizione: eccezione di ambiguità a runtime.
 - Classi custom in Session o TempData: non sono supportate, salvate i singoli campi.
+- TempData tra MVC e Blazor durante la transizione: i cookie hanno nomi diversi, quindi un flash scritto da un controller potrebbe non arrivare a un componente. Da provare sull'SDK finale (vedi [novita-aspnetcore-9-10-11.md](novita-aspnetcore-9-10-11.md)).
+- Classi CSS della validazione: Blazor usa `invalid`/`valid`, MVC `input-validation-error`. Il CSS dell'app va adattato quando si passa a `EditForm`.
 - Feature uscite in preview e rinominate: la prima preview parlava di `EnvironmentBoundary`, la documentazione attuale di `EnvironmentView`. Verificate tutto sull'SDK con cui presentate.
 
 ## Fonti

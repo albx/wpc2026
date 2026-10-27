@@ -32,13 +32,13 @@ Requisiti derivati da [scaletta.md](scaletta.md). Qualunque dominio scegliamo de
 
 Vincoli trasversali: il dominio va spiegato in 30 secondi, i dati vengono da EF Core su SQLite con seed e non serve autenticazione.
 
-> Nota: la scaletta propone già **gestione ordini** come dominio di riferimento. Le soluzioni seguenti vanno valutate anche rispetto a quella.
+> **Decisione (27/10/2026)**: il dominio scelto è la **gestione conferenze** (soluzione 1). Sostituisce la "gestione ordini" della prima versione della scaletta. L'app di partenza è `src/Conference.Web`, al tag `00-mvc`. Il confronto tra `[Remote]` e la validazione asincrona della soluzione 2 resta un possibile extra per slide o hands-on, non per la demo dal vivo.
 
 ## Dettaglio delle soluzioni
 
 ### 1. Gestione conferenze
 
-> Stato: **definita** – decisioni prese, in attesa del confronto con le altre soluzioni.
+> Stato: **scelta** – è il dominio della demo.
 
 **Idea**: il sito pubblico di una conferenza. I partecipanti consultano l'agenda, si costruiscono una "agenda personale" e lasciano un feedback sui talk. L'entità "filo narrativo" è il **Talk**. Non ci sono back-office, modifica dei talk o call for papers.
 
@@ -111,7 +111,7 @@ Vincoli trasversali: il dominio va spiegato in 30 secondi, i dati vengono da EF 
 
 ### 2. Community meetup hub
 
-> Stato: **definita** – decisioni prese, in attesa del confronto con le altre soluzioni.
+> Stato: **scartata** – resta come riferimento per il confronto tra `[Remote]` e validazione asincrona.
 
 **Idea**: il portale delle community tecniche locali, in stile Meetup. Gli utenti consultano i prossimi eventi, vedono il gruppo che li organizza e si iscrivono (RSVP). L'entità "filo narrativo" è l'**Evento**. Non c'è back-office: gruppi ed eventi arrivano dal seed.
 
