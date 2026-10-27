@@ -431,3 +431,7 @@ FodyWeavers.xsd
 *.db
 *.db-shm
 *.db-wal
+
+# macOS e Rider
+.DS_Store
+.idea/

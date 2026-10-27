@@ -6,7 +6,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-action="Index">Agenda</a></li>
-        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Talk.Id">@Model.Talk.Title</a></li>
+        <li class="breadcrumb-item"><a href="/talks/@Model.Talk.Id">@Model.Talk.Title</a></li>
         <li class="breadcrumb-item active" aria-current="page">Feedback</li>
     </ol>
 </nav>
@@ -41,7 +41,7 @@
     </div>
 
     <button type="submit" class="btn btn-primary">Invia</button>
-    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Talk.Id">Annulla</a>
+    <a class="btn btn-link" href="/talks/@Model.Talk.Id">Annulla</a>
 </form>
 
 @section Scripts {

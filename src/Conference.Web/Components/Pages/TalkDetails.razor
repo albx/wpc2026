@@ -1,5 +1,15 @@
-@* Il corpo di Views/Talks/Details.cshtml: @model diventa una coppia di [Parameter].
-   Per ora lo ospita ancora la view MVC; con 04-routing diventa una @page. *@
+@page "/talks/{Id:int}"
+@* Era TalksController.Details + Details.cshtml: stesso URL, ora risponde il componente. *@
+@inject ConferenceDbContext Db
+@inject NavigationManager Navigation
+
+@if (Talk is null)
+{
+    return;
+}
+
+<PageTitle>@Talk.Title - Contoso Conf 2026</PageTitle>
+
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/talks">Agenda</a></li>
@@ -47,9 +57,30 @@ else
 }
 
 @code {
-    [Parameter, EditorRequired]
-    public Talk Talk { get; set; } = null!;
-
     [Parameter]
-    public bool InMyAgenda { get; set; }
+    public int Id { get; set; }
+
+    // In static SSR c'è sempre una richiesta HTTP: Session si legge da qui, come nel controller.
+    [CascadingParameter]
+    public HttpContext HttpContext { get; set; } = null!;
+
+    private Talk? Talk { get; set; }
+    private bool InMyAgenda { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Talk = await Db.Talks
+            .Include(t => t.Speaker)
+            .Include(t => t.Feedbacks.OrderByDescending(f => f.CreatedAt))
+            .FirstOrDefaultAsync(t => t.Id == Id);
+
+        if (Talk is null)
+        {
+            // .NET 10: un 404 vero, renderizzato dalla NotFoundPage del Router.
+            Navigation.NotFound();
+            return;
+        }
+
+        InMyAgenda = HttpContext.Session.GetMyAgenda().Contains(Id);
+    }
 }

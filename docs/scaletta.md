@@ -98,6 +98,9 @@ Il filo narrativo è il **Talk** dell'app Contoso Conf (agenda, dettaglio, form 
 - `[Route("talks")]` + `[HttpGet("{id:int}")]` diventano `@page "/talks/{id:int}"`, con gli stessi vincoli.
 - Si cancella l'action del controller e lo stesso URL viene servito dal componente: bookmark, link esterni e SEO non se ne accorgono. Attenzione alle route duplicate tra controller e componente.
 - `asp-action` diventa un normale `href`; `RedirectToAction` diventa `NavigationManager.NavigateTo`; `return NotFound()` diventa `NavigationManager.NotFound()` (dal .NET 10).
+- Trappola che si vede davvero: le view e i controller MVC che restano puntano ancora all'action cancellata. `asp-action="Details"` e `RedirectToAction(nameof(Details))` non danno errori in build. A runtime il primo genera un `href` vuoto e il secondo un'eccezione. Vanno trasformati in URL scritti a mano.
+- Un solo 404 per tutta l'app: `NotFound.razor` è la `NotFoundPage` del Router ed è anche la destinazione di `UseStatusCodePagesWithReExecute("/not-found")`, quindi la mostrano anche i `NotFound()` dei controller rimasti.
+- Trappola: dopo il PRG il flash lo scrive ancora un controller MVC, ma il redirect atterra su una pagina Blazor che il TempData di MVC non lo legge. In `04-routing` un ponte (`FlashMessage.razor`) lo legge con `ITempDataDictionaryFactory` e chiama `Save()` a mano, perché il filtro di MVC che lo fa di solito qui non c'è. `06-tempdata` lo sostituisce con `[SupplyParameterFromTempData]`.
 
 **Tappa D – Form e validazione (6')**
 
@@ -238,7 +241,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 | `01-hosting` | `AddRazorComponents`, `TrackBadge` nella Home MVC, `/info` come prima pagina `@page` (il commit precedente la serve con `RazorComponentResult`) | Atto 1 |
 | `02-layout` | `MainLayout.razor` con `<EnvironmentView>` e `<SectionOutlet>`, `<BasePath />` e `@Assets[...]` in `App.razor`, navbar estratta in `NavBar.razor` e usata anche da `_Layout.cshtml` | Atto 2a |
 | `03-components` | `SpeakerCard` (un componente con `ChildContent` al posto del View Component con due view), `FeedbackItem`, `AgendaButton`; il corpo del dettaglio diventa `TalkDetails.razor`, ancora ospitato da `Details.cshtml` | Atto 2b |
-| `04-routing` | Controller rimossi, stessi URL | Atto 2c |
+| `04-routing` | Stessi URL, ora serviti da componenti: `/` (`Home.razor`) e `/talks/{id:int}` (`TalkDetails.razor` con `@page`, dati in `OnInitializedAsync`); `HomeController.Index` e `TalksController.Details` cancellati; 404 unico con `NavigationManager.NotFound()` e `NotFoundPage` del Router, raggiunto anche dai `NotFound()` di MVC via `UseStatusCodePagesWithReExecute`; `FlashMessage.razor` legge a mano il TempData di MVC (ponte fino a `06-tempdata`) | Atto 2c |
 | `05-forms` | Form di feedback con `EditForm` | Atto 2d |
 | `06-tempdata` | Flash con `[SupplyParameterFromTempData]` | Atto 3 |
 | `07-session` | "La mia agenda" con `[SupplyParameterFromSession]` | Atto 3 |
