@@ -42,10 +42,10 @@ public static class SeedData
 
     public static readonly Feedback[] Feedbacks =
     [
-        new() { Id = 1, TalkId = 1, Rating = 5, Comment = "Finalmente un confronto pratico, con esempi che posso riusare domani.", AuthorName = "Andrea", CreatedAt = new DateTime(2026, 11, 18, 10, 30, 0) },
-        new() { Id = 2, TalkId = 1, Rating = 4, Comment = "Molto chiaro, avrei voluto più tempo sulla parte dei form.", CreatedAt = new DateTime(2026, 11, 18, 10, 45, 0) },
-        new() { Id = 3, TalkId = 3, Rating = 5, Comment = "La parte sul SQL generato mi ha aperto gli occhi.", AuthorName = "Chiara", CreatedAt = new DateTime(2026, 11, 18, 12, 10, 0) },
-        new() { Id = 4, TalkId = 4, Rating = 3, Comment = "Buona introduzione, ma per me era troppo base.", AuthorName = "Paolo", CreatedAt = new DateTime(2026, 11, 18, 14, 5, 0) },
-        new() { Id = 5, TalkId = 5, Rating = 5, Comment = "Esattamente il problema che abbiamo in azienda, ottimi consigli.", CreatedAt = new DateTime(2026, 11, 19, 9, 50, 0) }
+        new() { Id = 1, TalkId = 1, Rating = 5, Comment = "Finalmente un confronto pratico, con esempi che posso riusare domani.", AuthorName = "Andrea", CreatedAt = new DateTime(2026, 10, 15, 10, 30, 0) },
+        new() { Id = 2, TalkId = 1, Rating = 4, Comment = "Molto chiaro, avrei voluto più tempo sulla parte dei form.", CreatedAt = new DateTime(2026, 10, 15, 10, 45, 0) },
+        new() { Id = 3, TalkId = 3, Rating = 5, Comment = "La parte sul SQL generato mi ha aperto gli occhi.", AuthorName = "Chiara", CreatedAt = new DateTime(2026, 10, 15, 12, 10, 0) },
+        new() { Id = 4, TalkId = 4, Rating = 3, Comment = "Buona introduzione, ma per me era troppo base.", AuthorName = "Paolo", CreatedAt = new DateTime(2026, 10, 15, 14, 5, 0) },
+        new() { Id = 5, TalkId = 5, Rating = 5, Comment = "Esattamente il problema che abbiamo in azienda, ottimi consigli.", CreatedAt = new DateTime(2026, 10, 16, 9, 50, 0) }
     ];
 }
