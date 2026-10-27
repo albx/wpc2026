@@ -1,0 +1,39 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="p-5 mb-4 bg-body-tertiary rounded-3">
+    <h1 class="display-5 fw-bold">Contoso Conf 2026</h1>
+    <p class="fs-5">@Model.TalkCount talk, @Model.SpeakerCount speaker, una giornata tutta dedicata a .NET.</p>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        @foreach (var track in Model.Tracks)
+        {
+            <span class="badge rounded-pill track-badge">@track</span>
+        }
+    </div>
+
+    <a class="btn btn-primary btn-lg" asp-controller="Talks" asp-action="Index">Scopri l'agenda</a>
+</section>
+
+<h2 class="h4 mb-3">In evidenza</h2>
+<div class="row g-3">
+    @foreach (var talk in Model.FeaturedTalks)
+    {
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="badge rounded-pill track-badge mb-2">@talk.Track</span>
+                    <h3 class="h5 card-title">
+                        <a asp-controller="Talks" asp-action="Details" asp-route-id="@talk.Id">@talk.Title</a>
+                    </h3>
+                    <p class="card-text">@talk.Abstract</p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    @await Component.InvokeAsync("SpeakerCard", new { speaker = talk.Speaker, compact = true })
+                </div>
+            </div>
+        </div>
+    }
+</div>
