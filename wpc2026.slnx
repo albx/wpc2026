@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Conference.Web/Conference.Web.csproj" />
+  </Folder>
+</Solution>

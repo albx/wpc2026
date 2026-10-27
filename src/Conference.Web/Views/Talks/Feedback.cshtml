@@ -1,0 +1,49 @@
+@model FeedbackPageViewModel
+@{
+    ViewData["Title"] = $"Feedback – {Model.Talk.Title}";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Agenda</a></li>
+        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Talk.Id">@Model.Talk.Title</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Feedback</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Com'è andato "@Model.Talk.Title"?</h1>
+
+<form asp-action="Feedback" asp-route-id="@Model.Talk.Id" method="post" class="col-lg-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Rating" class="form-label"></label>
+        <select asp-for="Input.Rating" class="form-select">
+            <option value="">Scegli…</option>
+            @for (var i = 5; i >= 1; i--)
+            {
+                <option value="@i">@i – @(new string('★', i))</option>
+            }
+        </select>
+        <span asp-validation-for="Input.Rating" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Comment" class="form-label"></label>
+        <textarea asp-for="Input.Comment" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Input.Comment" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.AuthorName" class="form-label"></label>
+        <input asp-for="Input.AuthorName" class="form-control" />
+        <span asp-validation-for="Input.AuthorName" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Invia</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Talk.Id">Annulla</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

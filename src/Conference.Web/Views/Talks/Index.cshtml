@@ -1,0 +1,41 @@
+@model TalkListViewModel
+@{
+    ViewData["Title"] = "Agenda";
+}
+
+<h1 class="h3 mb-3">Agenda</h1>
+
+<table class="table align-middle">
+    <thead>
+        <tr>
+            <th><a asp-action="Index" asp-route-sort="title" asp-route-dir="@Model.NextDirection("title")">Titolo@(Model.SortIndicator("title"))</a></th>
+            <th><a asp-action="Index" asp-route-sort="track" asp-route-dir="@Model.NextDirection("track")">Track@(Model.SortIndicator("track"))</a></th>
+            <th><a asp-action="Index" asp-route-sort="level" asp-route-dir="@Model.NextDirection("level")">Livello@(Model.SortIndicator("level"))</a></th>
+            <th>Speaker</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var talk in Model.Talks)
+        {
+            <tr>
+                <td><a asp-action="Details" asp-route-id="@talk.Id">@talk.Title</a></td>
+                <td><span class="badge rounded-pill track-badge">@talk.Track</span></td>
+                <td>@talk.Level.ToLabel()</td>
+                <td>@await Component.InvokeAsync("SpeakerCard", new { speaker = talk.Speaker, compact = true })</td>
+                <td class="text-end"><partial name="_AgendaButton" model="(talk.Id, Model.MyAgenda.Contains(talk.Id))" /></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<nav aria-label="Pagine dell'agenda">
+    <ul class="pagination">
+        @for (var p = 1; p <= Model.TotalPages; p++)
+        {
+            <li class="page-item @(p == Model.Page ? "active" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-sort="@Model.Sort" asp-route-dir="@Model.Direction">@p</a>
+            </li>
+        }
+    </ul>
+</nav>
