@@ -18,9 +18,3 @@ public class TalkListViewModel
     public string SortIndicator(string column) =>
         Sort != column ? "" : Direction == "asc" ? " ▲" : " ▼";
 }
-
-public class FeedbackPageViewModel
-{
-    public required Talk Talk { get; init; }
-    public FeedbackInputModel Input { get; init; } = new();
-}
