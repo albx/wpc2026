@@ -22,6 +22,9 @@ public class HomeController(ConferenceDbContext db) : Controller
         return View(model);
     }
 
+    [HttpGet("info")]
+    public IActionResult Info() => View();
+
     [Route("not-found")]
     public IActionResult PageNotFound() => View("NotFound");
 
