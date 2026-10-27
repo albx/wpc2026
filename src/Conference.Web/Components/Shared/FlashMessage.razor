@@ -1,5 +1,3 @@
-@using Microsoft.AspNetCore.Mvc.ViewFeatures
-@inject ITempDataDictionaryFactory MvcTempDataFactory
 @* Il flash del Post-Redirect-Get, letto dal TempData di Blazor (.NET 11).
    Qui niente [SupplyParameterFromTempData]: a fine richiesta l'attributo riscrive il valore
    della proprietà, e questo componente sta nel layout, quindi viene renderizzato anche
@@ -18,24 +16,10 @@
     [CascadingParameter]
     public ITempData? TempData { get; set; }
 
-    [CascadingParameter]
-    public HttpContext HttpContext { get; set; } = null!;
-
     private string? notice;
 
     protected override void OnInitialized()
     {
-        notice = TempData?.Get("Flash") as string ?? ReadMvcFlash();
-    }
-
-    // Il TempData di MVC e quello di Blazor sono due store diversi, con due cookie.
-    // MyAgendaController.Add scrive ancora in quello di MVC: finché esiste, il layout
-    // Blazor li legge tutti e due.
-    private string? ReadMvcFlash()
-    {
-        var mvcTempData = MvcTempDataFactory.GetTempData(HttpContext);
-        var flash = mvcTempData["Flash"] as string;
-        mvcTempData.Save();
-        return flash;
+        notice = TempData?.Get("Flash") as string;
     }
 }

@@ -8,6 +8,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddRazorComponents();   // Blazor in static SSR, accanto a MVC
 builder.Services.AddDbContext<ConferenceDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Conference")));
+builder.Services.AddQuickGridEntityFrameworkAdapter();   // QuickGrid esegue le query EF Core in modo asincrono
 
 // Session in memoria per "La mia agenda" (timeout di inattività di 20 minuti).
 builder.Services.AddDistributedMemoryCache();

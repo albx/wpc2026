@@ -1,18 +1,13 @@
-@inject NavigationManager Navigation
-
 @if (InMyAgenda)
 {
     <span class="badge text-bg-warning">★ Nella tua agenda</span>
 }
 else
 {
-    @* Il form resta un POST verso il controller MVC: AntiforgeryToken emette lo stesso token di asp-antiforgery. *@
-    <form action="/my-agenda/add" method="post" class="d-inline">
-        <AntiforgeryToken />
-        <input type="hidden" name="talkId" value="@TalkId" />
-        <input type="hidden" name="returnUrl" value="@("/" + Navigation.ToBaseRelativePath(Navigation.Uri))" />
-        <button type="submit" class="btn btn-sm btn-outline-warning">★ Aggiungi</button>
-    </form>
+    @* Prima era un form che faceva POST verso MyAgendaController. Ora è solo il pulsante:
+       il form (@formname="agenda-add") lo mette la pagina, che riceve l'id del talk con
+       [SupplyParameterFromForm] e aggiorna la Session. *@
+    <button type="submit" name="AgendaTalkId" value="@TalkId" class="btn btn-sm btn-outline-warning">★ Aggiungi</button>
 }
 
 @code {

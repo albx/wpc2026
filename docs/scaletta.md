@@ -205,7 +205,15 @@ Due cose che si vedono solo dal vivo (verificate su RC3):
 
 **Demo 4 – opzionale, se avanza tempo: QuickGrid con stato nell'URL (1')**
 
-In .NET 11 paginazione e ordinamento di `QuickGrid` finiscono in query string (`?page=2&sort=Titolo&direction=asc`) e funzionano in static SSR senza interattività. È il sostituto diretto della classica tabella MVC paginata a mano.
+In .NET 11 paginazione e ordinamento di `QuickGrid` finiscono in query string (`?page=2&sort=Titolo&direction=asc`) e funzionano in static SSR senza interattività. È il sostituto diretto della classica tabella MVC paginata a mano: `TalksController.Index`, `TalkListViewModel` con `NextDirection`/`SortIndicator` e il pager della view spariscono, al loro posto tre `GridSort` e un `<Paginator>`.
+
+Con `09-quickgrid` non resta nessun controller per le pagine (solo `HomeController.Error`), e anche "★ Aggiungi" diventa un form gestito dalla pagina. Tre cose viste dal vivo su RC3:
+
+- Il valore di `sort` è il `Title` della colonna (`Titolo`, `Track`, `Livello`), non più `title`/`track`/`level`: il path resta uguale, la query string cambia. I nomi dei parametri si cambiano con `QueryParameterNameOptions`, i valori no.
+- QuickGrid porta CSS isolato (frecce di ordinamento, paginatore): senza `<link href="@Assets["Conference.Web.styles.css"]">` in `App.razor` la griglia esce senza stile. Noi l'avevamo tolto in `02-layout` perché il bundle era vuoto.
+- Un form con `@formname` dentro una riga della griglia (un "★ Aggiungi" per riga) manda in errore il renderer ("The renderer does not have a component with ID …") su ogni pagina diversa dalla prima, perché la griglia ri-renderizza le righe. Soluzione: un solo form attorno alla griglia, un `<button name="AgendaTalkId" value="@id">` per riga, e l'id letto con `[SupplyParameterFromForm(FormName = "agenda-add")]`.
+
+`Paginator` permette di tradurre il riepilogo (`SummaryTemplate`), ma non "Page 2 of 3".
 
 **Limiti da dire ad alta voce** (la credibilità del talk dipende da questo):
 
@@ -269,7 +277,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 | `06-tempdata` | Flash con TempData di Blazor: `TalkFeedback.razor` scrive con `[SupplyParameterFromTempData]`, `FlashMessage.razor` nel layout legge con `ITempData.Get`; il layout legge anche il TempData di MVC, perché `MyAgendaController` lo scrive ancora (due store separati) | Atto 3 |
 | `07-session` | `/my-agenda` diventa `MyAgenda.razor` con `[SupplyParameterFromSession]` e un form "Rimuovi" per riga (`@formname="remove-{id}"`); `MyAgendaController` tiene solo il POST di "★ Aggiungi", e `MyAgendaSession` scrive nella busta JSON di Blazor per condividere la chiave | Atto 3 |
 | `08-client-validation` | `blazor.web.js` in `App.razor` accende la validazione client-side nativa; jQuery, jQuery Validation e `_ValidationScriptsPartial` cancellati; lo stile di errore passa da `FieldCssClassProvider` a una regola su `.invalid` in `site.css`, perché il JS usa le classi di Blazor | Atto 3 |
-| `09-quickgrid` | Agenda con QuickGrid e stato in URL | Atto 3 (opzionale) |
+| `09-quickgrid` | `/talks` diventa `Talks.razor` con `QuickGrid` (EF Core adapter), `GridSort` per colonna e `Paginator`, stato in URL; "★ Aggiungi" è un form unico attorno alla griglia gestito dalla pagina con `[SupplyParameterFromSession]`; cancellati `TalksController`, `MyAgendaController`, `MyAgendaSession`, le view MVC rimaste e il ponte sul TempData di MVC; `Conference.Web.styles.css` torna in `App.razor` | Atto 3 (opzionale) |
 
 **Checklist tecnica per il giorno del talk**
 
