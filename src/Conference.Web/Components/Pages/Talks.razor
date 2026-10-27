@@ -1,0 +1,86 @@
+@page "/talks"
+@* Era TalksController.Index + Index.cshtml + TalkListViewModel: ordinamento e paginazione
+   scritti a mano. QuickGrid in .NET 11 tiene pagina e ordinamento nell'URL
+   (?page=2&sort=Track&direction=desc) e funziona in static SSR, senza interattività. *@
+@using Microsoft.AspNetCore.Components.QuickGrid
+@inject ConferenceDbContext Db
+@inject NavigationManager Navigation
+
+<PageTitle>Agenda - Contoso Conf 2026</PageTitle>
+
+<h1 class="h3 mb-3">Agenda</h1>
+
+@* Un solo form attorno alla griglia, non uno per riga: un form con @formname dentro le righe
+   di QuickGrid manda in errore il renderer quando la griglia ri-renderizza le righe
+   (pagina diversa dalla prima), verificato su RC3. *@
+<form method="post" @formname="agenda-add" @onsubmit="AddToAgendaAsync">
+<AntiforgeryToken />
+<QuickGrid Items="talks" Pagination="pagination" Class="table align-middle">
+    <TemplateColumn Title="Titolo" SortBy="byTitle" IsDefaultSortColumn="true">
+        <a href="/talks/@context.Id">@context.Title</a>
+    </TemplateColumn>
+    <TemplateColumn Title="Track" SortBy="byTrack">
+        <TrackBadge Track="@context.Track" />
+    </TemplateColumn>
+    <TemplateColumn Title="Livello" SortBy="byLevel">
+        @context.Level.ToLabel()
+    </TemplateColumn>
+    <TemplateColumn Title="Speaker">
+        <SpeakerCard Speaker="context.Speaker" />
+    </TemplateColumn>
+    <TemplateColumn Class="text-end">
+        <AgendaButton TalkId="context.Id" InMyAgenda="MyAgendaIds?.Contains(context.Id) == true" />
+    </TemplateColumn>
+</QuickGrid>
+</form>
+
+<Paginator State="pagination">
+    <SummaryTemplate>@pagination.TotalItemCount talk</SummaryTemplate>
+</Paginator>
+
+@code {
+    [SupplyParameterFromSession(Name = "my_agenda")]
+    public List<int>? MyAgendaIds { get; set; }
+
+    // Il valore del pulsante "★ Aggiungi" premuto.
+    [SupplyParameterFromForm(FormName = "agenda-add")]
+    public int? AgendaTalkId { get; set; }
+
+    [CascadingParameter]
+    public ITempData TempData { get; set; } = null!;
+
+    private IQueryable<Talk> talks = null!;
+    private readonly PaginationState pagination = new() { ItemsPerPage = 5 };
+
+    // A parità di valore ordina per titolo, come faceva il controller.
+    private readonly GridSort<Talk> byTitle = GridSort<Talk>.ByAscending(t => t.Title);
+    private readonly GridSort<Talk> byTrack = GridSort<Talk>.ByAscending(t => t.Track).ThenAscending(t => t.Title);
+    private readonly GridSort<Talk> byLevel = GridSort<Talk>.ByAscending(t => t.Level).ThenAscending(t => t.Title);
+
+    protected override void OnInitialized()
+    {
+        talks = Db.Talks.Include(t => t.Speaker);
+    }
+
+    private async Task AddToAgendaAsync()
+    {
+        var talkId = AgendaTalkId ?? 0;
+        var talk = await Db.Talks.FindAsync(talkId);
+        if (talk is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        MyAgendaIds ??= [];
+        if (!MyAgendaIds.Contains(talkId))
+        {
+            MyAgendaIds.Add(talkId);
+        }
+
+        TempData["Flash"] = $"\"{talk.Title}\" è nella tua agenda.";
+
+        // Post-Redirect-Get sullo stesso URL: pagina e ordinamento restano quelli di prima.
+        Navigation.NavigateTo(Navigation.Uri);
+    }
+}

@@ -23,7 +23,10 @@
         <TrackBadge Track="@Talk.Track" />
         <span class="text-muted ms-2">@Talk.Level.ToLabel()</span>
     </div>
-    <AgendaButton TalkId="Talk.Id" InMyAgenda="InMyAgenda" />
+    <form method="post" @formname="agenda-add" @onsubmit="AddToAgenda">
+        <AntiforgeryToken />
+        <AgendaButton TalkId="Talk.Id" InMyAgenda="MyAgendaIds?.Contains(Talk.Id) == true" />
+    </form>
 </div>
 
 <p class="lead">@Talk.Abstract</p>
@@ -60,12 +63,13 @@ else
     [Parameter]
     public int Id { get; set; }
 
-    // In static SSR c'è sempre una richiesta HTTP: Session si legge da qui, come nel controller.
+    [SupplyParameterFromSession(Name = "my_agenda")]
+    public List<int>? MyAgendaIds { get; set; }
+
     [CascadingParameter]
-    public HttpContext HttpContext { get; set; } = null!;
+    public ITempData TempData { get; set; } = null!;
 
     private Talk? Talk { get; set; }
-    private bool InMyAgenda { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -78,9 +82,18 @@ else
         {
             // .NET 10: un 404 vero, renderizzato dalla NotFoundPage del Router.
             Navigation.NotFound();
-            return;
+        }
+    }
+
+    private void AddToAgenda()
+    {
+        MyAgendaIds ??= [];
+        if (!MyAgendaIds.Contains(Id))
+        {
+            MyAgendaIds.Add(Id);
         }
 
-        InMyAgenda = HttpContext.Session.GetMyAgenda().Contains(Id);
+        TempData["Flash"] = $"\"{Talk!.Title}\" è nella tua agenda.";
+        Navigation.NavigateTo($"/talks/{Id}");
     }
 }
