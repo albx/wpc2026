@@ -1,9 +1,11 @@
+using Conference.Web.Components;
 using Conference.Web.Data;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorComponents();   // Blazor in static SSR, accanto a MVC
 builder.Services.AddDbContext<ConferenceDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Conference")));
 
@@ -31,6 +33,7 @@ app.UseRouting();
 
 app.UseSession();
 app.UseAuthorization();
+app.UseAntiforgery();
 
 app.MapStaticAssets();
 
@@ -38,5 +41,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// Le pagine @page: stessa pipeline, stesso routing dei controller.
+app.MapRazorComponents<App>();
 
 app.Run();
