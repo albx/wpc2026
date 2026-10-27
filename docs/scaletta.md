@@ -177,10 +177,20 @@ app.UseSession();   // prima di MapRazorComponents
 
 ```
 [SupplyParameterFromSession(Name = "my_agenda")]
-public List<int>? MyAgenda { get; set; }
+public List<int>? MyAgendaIds { get; set; }
+
+private Task RemoveAsync(int talkId)
+{
+    MyAgendaIds?.Remove(talkId);          // a fine richiesta torna in Session da solo
+    TempData["Flash"] = "Talk rimosso dalla tua agenda.";
+    Navigation.NavigateTo("/my-agenda");
+    return Task.CompletedTask;
+}
 ```
 
-Il "prima/dopo": in MVC `MyAgendaSession` serializza a mano la lista di id in JSON; in Blazor sparisce. Differenza da sottolineare: TempData si cancella dopo la lettura, Session no; resta fino al timeout di inattività (20 minuti di default). Con più form "★ Aggiungi" nella stessa pagina serve un `FormName` univoco per riga.
+Il "prima/dopo": in MVC `MyAgendaSession` serializza a mano la lista di id in JSON; nella pagina sparisce. Differenza da sottolineare: TempData si cancella dopo la lettura, Session no; resta fino al timeout di inattività (20 minuti di default). Con un form "Rimuovi" per riga serve un `@formname` univoco per riga (`remove-{id}`): è così che il POST arriva al gestore giusto.
+
+La trappola vera, verificata su RC3: la Session è la stessa, il formato no. Blazor salva una busta `{"type":"System.Collections.Generic.List`1[System.Int32]","value":[3,5]}`, MVC aveva scritto `[3,5]`. Blazor non riesce a deserializzare (solo un warning nel log), la proprietà resta `null` e a fine richiesta il `null` finisce in Session: l'agenda sparisce. Finché un controller scrive la stessa chiave (in `07-session` il POST di "★ Aggiungi", perché la lista dei talk è ancora MVC), l'helper MVC deve usare la busta di Blazor.
 
 **Demo 3 – Validazione client-side senza jQuery (2')**
 
@@ -250,7 +260,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 | `04-routing` | Stessi URL, ora serviti da componenti: `/` (`Home.razor`) e `/talks/{id:int}` (`TalkDetails.razor` con `@page`, dati in `OnInitializedAsync`); `HomeController.Index` e `TalksController.Details` cancellati; 404 unico con `NavigationManager.NotFound()` e `NotFoundPage` del Router, raggiunto anche dai `NotFound()` di MVC via `UseStatusCodePagesWithReExecute`; `FlashMessage.razor` legge a mano il TempData di MVC (ponte fino a `06-tempdata`) | Atto 2c |
 | `05-forms` | `/talks/{id:int}/feedback` diventa `TalkFeedback.razor`: `EditForm` con `FormName`, `[SupplyParameterFromForm]` sullo stesso `FeedbackInputModel`, `InputSelect`/`InputTextArea`/`InputText`, `<DisplayName>` nelle label, `FieldCssClassProvider` per le classi di Bootstrap, `NavigateTo` dopo il salvataggio con `BlazorDisableThrowNavigationException`; le action `Feedback` di MVC cancellate; il flash passa ancora dal TempData di MVC | Atto 2d |
 | `06-tempdata` | Flash con TempData di Blazor: `TalkFeedback.razor` scrive con `[SupplyParameterFromTempData]`, `FlashMessage.razor` nel layout legge con `ITempData.Get`; il layout legge anche il TempData di MVC, perché `MyAgendaController` lo scrive ancora (due store separati) | Atto 3 |
-| `07-session` | "La mia agenda" con `[SupplyParameterFromSession]` | Atto 3 |
+| `07-session` | `/my-agenda` diventa `MyAgenda.razor` con `[SupplyParameterFromSession]` e un form "Rimuovi" per riga (`@formname="remove-{id}"`); `MyAgendaController` tiene solo il POST di "★ Aggiungi", e `MyAgendaSession` scrive nella busta JSON di Blazor per condividere la chiave | Atto 3 |
 | `08-client-validation` | jQuery rimosso, validazione nativa | Atto 3 |
 | `09-quickgrid` | Agenda con QuickGrid e stato in URL | Atto 3 (opzionale) |
 
@@ -281,6 +291,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 - `UseSession()` dopo `MapRazorComponents`: la Session non arriva e la demo fallisce in silenzio.
 - Route duplicate tra un controller e una pagina `@page` durante la transizione: eccezione di ambiguità a runtime.
 - Classi custom in Session o TempData: non sono supportate, salvate i singoli campi.
+- Session tra MVC e Blazor: stesso middleware e stessi valori, ma Blazor scrive una busta `{ type, value }`. Un valore scritto da MVC in un altro formato non si deserializza e Blazor lo sovrascrive con `null` a fine richiesta (verificato su RC3).
 - TempData tra MVC e Blazor durante la transizione: **sono due store separati** (verificato su RC3). MVC usa il cookie `.AspNetCore.Mvc.CookieTempDataProvider`, Blazor `.AspNetCore.Components.TempData`. Un flash scritto da un controller non arriva a una pagina Blazor e viceversa: compare in ritardo, alla prima pagina dell'altro mondo. In `06-tempdata` il layout Blazor legge anche il TempData di MVC con `ITempDataDictionaryFactory`, finché `MyAgendaController` non diventa una pagina in `07-session`.
 - `[SupplyParameterFromTempData]` in un componente del layout: riscrive la proprietà a fine richiesta e cancella il flash appena scritto da una pagina durante il POST. Nel layout si legge con `ITempData.Get`.
 - Classi CSS della validazione: Blazor usa `invalid`/`valid`, MVC `input-validation-error`, Bootstrap `is-invalid`. In `05-forms` lo risolve un `FieldCssClassProvider`.

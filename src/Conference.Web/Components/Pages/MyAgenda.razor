@@ -1,0 +1,69 @@
+@page "/my-agenda"
+@* Era MyAgendaController.Index + Remove e Views/MyAgenda/Index.cshtml.
+   La lista di id sta in Session come prima, ma la serializzazione JSON fatta a mano
+   (Infrastructure/MyAgendaSession.cs) qui sparisce: ci pensa [SupplyParameterFromSession]. *@
+@inject ConferenceDbContext Db
+@inject NavigationManager Navigation
+
+<PageTitle>La mia agenda - Contoso Conf 2026</PageTitle>
+
+<h1 class="h3">La mia agenda</h1>
+<p class="text-muted">Agenda provvisoria senza login: resta finché la sessione è attiva.</p>
+
+@if (talks.Count == 0)
+{
+    <p>Non hai ancora scelto nessun talk. <a href="/talks">Vai all'agenda</a>.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var talk in talks)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                <div>
+                    <a href="/talks/@talk.Id">@talk.Title</a>
+                    <div class="text-muted small">@talk.Speaker.Name · @talk.Track</div>
+                </div>
+                @* Un form per riga: in static SSR ognuno ha bisogno di un @formname univoco,
+                   è così che il POST arriva al gestore giusto. *@
+                <form method="post" @formname="@($"remove-{talk.Id}")" @onsubmit="() => RemoveAsync(talk.Id)">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Rimuovi</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    // Equivalente di HttpContext.Session.GetMyAgenda()/SetMyAgenda(): a fine richiesta
+    // il valore della proprietà torna in Session da solo.
+    [SupplyParameterFromSession(Name = "my_agenda")]
+    public List<int>? MyAgendaIds { get; set; }
+
+    [CascadingParameter]
+    public ITempData TempData { get; set; } = null!;
+
+    private List<Talk> talks = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var ids = MyAgendaIds ?? [];
+        talks = await Db.Talks
+            .Include(t => t.Speaker)
+            .Where(t => ids.Contains(t.Id))
+            .OrderBy(t => t.Title)
+            .ToListAsync();
+    }
+
+    private Task RemoveAsync(int talkId)
+    {
+        if (MyAgendaIds?.Remove(talkId) == true)
+        {
+            TempData["Flash"] = "Talk rimosso dalla tua agenda.";
+        }
+
+        Navigation.NavigateTo("/my-agenda");
+        return Task.CompletedTask;
+    }
+}
