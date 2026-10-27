@@ -237,7 +237,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 | `00-mvc` | App MVC originale (tag già creato) | Apertura |
 | `01-hosting` | `AddRazorComponents`, `TrackBadge` nella Home MVC, `/info` come prima pagina `@page` (il commit precedente la serve con `RazorComponentResult`) | Atto 1 |
 | `02-layout` | `MainLayout.razor` con `<EnvironmentView>` e `<SectionOutlet>`, `<BasePath />` e `@Assets[...]` in `App.razor`, navbar estratta in `NavBar.razor` e usata anche da `_Layout.cshtml` | Atto 2a |
-| `03-components` | `SpeakerCard` e `FeedbackItem` come componenti | Atto 2b |
+| `03-components` | `SpeakerCard` (un componente con `ChildContent` al posto del View Component con due view), `FeedbackItem`, `AgendaButton`; il corpo del dettaglio diventa `TalkDetails.razor`, ancora ospitato da `Details.cshtml` | Atto 2b |
 | `04-routing` | Controller rimossi, stessi URL | Atto 2c |
 | `05-forms` | Form di feedback con `EditForm` | Atto 2d |
 | `06-tempdata` | Flash con `[SupplyParameterFromTempData]` | Atto 3 |

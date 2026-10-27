@@ -1,0 +1,13 @@
+<li class="list-group-item">
+    <div class="d-flex justify-content-between">
+        <span class="rating" aria-label="@Feedback.Rating su 5">@(new string('★', Feedback.Rating))@(new string('☆', 5 - Feedback.Rating))</span>
+        <span class="text-muted small">@Feedback.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+    </div>
+    <p class="mb-1">@Feedback.Comment</p>
+    <span class="text-muted small">@(Feedback.AuthorName ?? "Anonimo")</span>
+</li>
+
+@code {
+    [Parameter, EditorRequired]
+    public Feedback Feedback { get; set; } = null!;
+}
