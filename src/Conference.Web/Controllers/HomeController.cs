@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using Conference.Web.Components.Pages;
 using Conference.Web.Data;
 using Conference.Web.Models;
 using Conference.Web.ViewModels;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,8 +24,10 @@ public class HomeController(ConferenceDbContext db) : Controller
         return View(model);
     }
 
+    // Il routing resta quello di MVC, cambia solo chi produce l'HTML.
+    // RazorComponentResult rende solo il componente: niente App.razor, niente layout.
     [HttpGet("info")]
-    public IActionResult Info() => View();
+    public IResult Info() => new RazorComponentResult<Info>();
 
     [Route("not-found")]
     public IActionResult PageNotFound() => View("NotFound");
