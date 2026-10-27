@@ -20,10 +20,10 @@
         {
             <tr>
                 <td><a asp-action="Details" asp-route-id="@talk.Id">@talk.Title</a></td>
-                <td><span class="badge rounded-pill track-badge">@talk.Track</span></td>
+                <td><component type="typeof(TrackBadge)" render-mode="Static" param-Track="talk.Track" /></td>
                 <td>@talk.Level.ToLabel()</td>
-                <td>@await Component.InvokeAsync("SpeakerCard", new { speaker = talk.Speaker, compact = true })</td>
-                <td class="text-end"><partial name="_AgendaButton" model="(talk.Id, Model.MyAgenda.Contains(talk.Id))" /></td>
+                <td><component type="typeof(SpeakerCard)" render-mode="Static" param-Speaker="talk.Speaker" /></td>
+                <td class="text-end"><component type="typeof(AgendaButton)" render-mode="Static" param-TalkId="talk.Id" param-InMyAgenda="Model.MyAgenda.Contains(talk.Id)" /></td>
             </tr>
         }
     </tbody>

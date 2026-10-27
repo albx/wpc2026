@@ -24,14 +24,14 @@
         <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-body">
-                    <span class="badge rounded-pill track-badge mb-2">@talk.Track</span>
+                    <div class="mb-2"><component type="typeof(TrackBadge)" render-mode="Static" param-Track="talk.Track" /></div>
                     <h3 class="h5 card-title">
                         <a asp-controller="Talks" asp-action="Details" asp-route-id="@talk.Id">@talk.Title</a>
                     </h3>
                     <p class="card-text">@talk.Abstract</p>
                 </div>
                 <div class="card-footer bg-transparent">
-                    @await Component.InvokeAsync("SpeakerCard", new { speaker = talk.Speaker, compact = true })
+                    <component type="typeof(SpeakerCard)" render-mode="Static" param-Speaker="talk.Speaker" />
                 </div>
             </div>
         </div>

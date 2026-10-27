@@ -1,45 +1,6 @@
 @model TalkDetailsViewModel
 @{
-    var talk = Model.Talk;
-    ViewData["Title"] = talk.Title;
+    ViewData["Title"] = Model.Talk.Title;
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-action="Index">Agenda</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@talk.Title</li>
-    </ol>
-</nav>
-
-<div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-    <div>
-        <h1 class="h3">@talk.Title</h1>
-        <span class="badge rounded-pill track-badge">@talk.Track</span>
-        <span class="text-muted ms-2">@talk.Level.ToLabel()</span>
-    </div>
-    <partial name="_AgendaButton" model="(talk.Id, Model.InMyAgenda)" />
-</div>
-
-<p class="lead">@talk.Abstract</p>
-
-<h2 class="h5 mt-4">Speaker</h2>
-@await Component.InvokeAsync("SpeakerCard", new { speaker = talk.Speaker })
-
-<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-    <h2 class="h5 mb-0">Feedback (@talk.Feedbacks.Count)</h2>
-    <a class="btn btn-primary btn-sm" asp-action="Feedback" asp-route-id="@talk.Id">Lascia un feedback</a>
-</div>
-
-@if (talk.Feedbacks.Count == 0)
-{
-    <p class="text-muted">Nessun feedback per ora. Sii il primo!</p>
-}
-else
-{
-    <ul class="list-group">
-        @foreach (var feedback in talk.Feedbacks)
-        {
-            <partial name="_FeedbackItem" model="feedback" />
-        }
-    </ul>
-}
+<component type="typeof(TalkDetails)" render-mode="Static" param-Talk="Model.Talk" param-InMyAgenda="Model.InMyAgenda" />

@@ -1,0 +1,55 @@
+@* Il corpo di Views/Talks/Details.cshtml: @model diventa una coppia di [Parameter].
+   Per ora lo ospita ancora la view MVC; con 04-routing diventa una @page. *@
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/talks">Agenda</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Talk.Title</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <h1 class="h3">@Talk.Title</h1>
+        <TrackBadge Track="@Talk.Track" />
+        <span class="text-muted ms-2">@Talk.Level.ToLabel()</span>
+    </div>
+    <AgendaButton TalkId="Talk.Id" InMyAgenda="InMyAgenda" />
+</div>
+
+<p class="lead">@Talk.Abstract</p>
+
+<h2 class="h5 mt-4">Speaker</h2>
+<div class="card">
+    <div class="card-body">
+        <SpeakerCard Speaker="Talk.Speaker">
+            <p class="mb-0">@Talk.Speaker.Bio</p>
+        </SpeakerCard>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h2 class="h5 mb-0">Feedback (@Talk.Feedbacks.Count)</h2>
+    <a class="btn btn-primary btn-sm" href="/talks/@Talk.Id/feedback">Lascia un feedback</a>
+</div>
+
+@if (Talk.Feedbacks.Count == 0)
+{
+    <p class="text-muted">Nessun feedback per ora. Sii il primo!</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var feedback in Talk.Feedbacks)
+        {
+            <FeedbackItem Feedback="feedback" />
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Talk Talk { get; set; } = null!;
+
+    [Parameter]
+    public bool InMyAgenda { get; set; }
+}

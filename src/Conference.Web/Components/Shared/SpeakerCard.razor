@@ -1,0 +1,21 @@
+@* Un solo componente al posto delle due view Default/Compact del View Component:
+   senza ChildContent è la versione compatta, con ChildContent si allarga. *@
+<div class="d-flex gap-3 @(ChildContent is null ? "align-items-center" : "")">
+    <div class="avatar @(ChildContent is null ? "" : "avatar-lg")">@Speaker.Initials</div>
+    <div class="lh-sm">
+        <div class="fw-semibold">@Speaker.Name</div>
+        <div class="text-muted small">@Speaker.Company</div>
+        @if (ChildContent is not null)
+        {
+            <div class="mt-2 lh-base">@ChildContent</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Speaker Speaker { get; set; } = null!;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
