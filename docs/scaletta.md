@@ -65,8 +65,8 @@ app.Run();
 Poi tre modi di far entrare un componente, in ordine di "coraggio":
 
 1. **Componente dentro una view esistente** con il Component Tag Helper: `<component type="typeof(TrackBadge)" render-mode="Static" />`. Zero rischi, la view resta MVC.
-2. **Controller che restituisce un componente**: `return new RazorComponentResult<TalkDetails>(new { Id = id });`. Il routing resta quello di MVC, cambia solo il rendering.
-3. **Pagina routable** con `@page "/talks/{id:int}"`. Il controller si può cancellare.
+2. **Controller che restituisce un componente**: `return new RazorComponentResult<Info>();` sulla pagina statica "Info pratiche". Il routing resta quello di MVC, cambia solo il rendering. Si vede subito un limite istruttivo: `RazorComponentResult` rende solo il componente, senza `App.razor` né layout, quindi la pagina esce senza CSS.
+3. **Pagina routable** con `@page "/info"`. L'action si cancella e l'URL resta lo stesso; la pagina passa da `App.razor` e riprende Bootstrap, ma non ha ancora navbar: è il gancio per l'Atto 2a.
 
 **Cosa dire sul deploy** (un minuto, è la domanda che arriva sempre):
 
@@ -233,7 +233,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 | Tag | Stato del codice | Tappa del talk |
 | --- | --- | --- |
 | `00-mvc` | App MVC originale (tag già creato) | Apertura |
-| `01-hosting` | `AddRazorComponents` + prima pagina `@page` | Atto 1 |
+| `01-hosting` | `AddRazorComponents`, `TrackBadge` nella Home MVC, `/info` come prima pagina `@page` (il commit precedente la serve con `RazorComponentResult`) | Atto 1 |
 | `02-layout` | `App.razor` + `MainLayout.razor` | Atto 2a |
 | `03-components` | `SpeakerCard` e `FeedbackItem` come componenti | Atto 2b |
 | `04-routing` | Controller rimossi, stessi URL | Atto 2c |
