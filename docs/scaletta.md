@@ -106,6 +106,8 @@ Il filo narrativo è il **Talk** dell'app Contoso Conf (agenda, dettaglio, form 
 
 - Il ViewModel con `[Required]`, `[StringLength]`, `[Display]` **si riusa identico**: è il momento più convincente della demo.
 - `<form asp-action>` + `asp-for` + `asp-validation-for` diventano `<EditForm FormName="feedback">`, `InputSelect`/`InputTextArea`/`InputText` con `@bind-Value`, `<ValidationMessage>`. Il binding del POST passa da `[FromForm]` a `[SupplyParameterFromForm]`.
+- Dettaglio che rassicura: i campi si chiamano ancora `Input.Rating`, `Input.Comment`, `Input.AuthorName`, come con `asp-for`. Il controller MVC li leggeva con `[FromForm(Name = "Input")]`. GET e POST li gestisce lo stesso componente, e `NavigateTo` dopo il salvataggio diventa un 302 come `RedirectToAction`, a patto di avere `<BlazorDisableThrowNavigationException>` nel `.csproj`.
+- Trappola che si vede davvero: Bootstrap colora i campi con `is-invalid`, Blazor li marca con `invalid`. Basta un `FieldCssClassProvider` di tre righe impostato sull'`EditContext`. I messaggi di `<ValidationMessage>` hanno classe `validation-message`: una regola in `site.css` li rende uguali a quelli di MVC.
 - L'antiforgery è automatico. In .NET 11 `app.UseAntiforgery()` è opzionale grazie al CSRF basato su `Sec-Fetch-Site`, ma senza quella chiamata i form Blazor non emettono più il token: nell'app ibrida lo teniamo.
 - Chiudete con un cliffhanger: dopo l'invio si fa redirect al dettaglio del talk. E il messaggio "Grazie per il tuo feedback!" che in MVC era una riga di TempData? Fino al .NET 10 qui serviva un workaround. Si passa all'Atto 3.
 
@@ -242,7 +244,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 | `02-layout` | `MainLayout.razor` con `<EnvironmentView>` e `<SectionOutlet>`, `<BasePath />` e `@Assets[...]` in `App.razor`, navbar estratta in `NavBar.razor` e usata anche da `_Layout.cshtml` | Atto 2a |
 | `03-components` | `SpeakerCard` (un componente con `ChildContent` al posto del View Component con due view), `FeedbackItem`, `AgendaButton`; il corpo del dettaglio diventa `TalkDetails.razor`, ancora ospitato da `Details.cshtml` | Atto 2b |
 | `04-routing` | Stessi URL, ora serviti da componenti: `/` (`Home.razor`) e `/talks/{id:int}` (`TalkDetails.razor` con `@page`, dati in `OnInitializedAsync`); `HomeController.Index` e `TalksController.Details` cancellati; 404 unico con `NavigationManager.NotFound()` e `NotFoundPage` del Router, raggiunto anche dai `NotFound()` di MVC via `UseStatusCodePagesWithReExecute`; `FlashMessage.razor` legge a mano il TempData di MVC (ponte fino a `06-tempdata`) | Atto 2c |
-| `05-forms` | Form di feedback con `EditForm` | Atto 2d |
+| `05-forms` | `/talks/{id:int}/feedback` diventa `TalkFeedback.razor`: `EditForm` con `FormName`, `[SupplyParameterFromForm]` sullo stesso `FeedbackInputModel`, `InputSelect`/`InputTextArea`/`InputText`, `<DisplayName>` nelle label, `FieldCssClassProvider` per le classi di Bootstrap, `NavigateTo` dopo il salvataggio con `BlazorDisableThrowNavigationException`; le action `Feedback` di MVC cancellate; il flash passa ancora dal TempData di MVC | Atto 2d |
 | `06-tempdata` | Flash con `[SupplyParameterFromTempData]` | Atto 3 |
 | `07-session` | "La mia agenda" con `[SupplyParameterFromSession]` | Atto 3 |
 | `08-client-validation` | jQuery rimosso, validazione nativa | Atto 3 |
@@ -277,7 +279,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 - Route duplicate tra un controller e una pagina `@page` durante la transizione: eccezione di ambiguità a runtime.
 - Classi custom in Session o TempData: non sono supportate, salvate i singoli campi.
 - TempData tra MVC e Blazor durante la transizione: i cookie hanno nomi diversi, quindi un flash scritto da un controller potrebbe non arrivare a un componente. Da provare sull'SDK finale (vedi [novita-aspnetcore-9-10-11.md](novita-aspnetcore-9-10-11.md)).
-- Classi CSS della validazione: Blazor usa `invalid`/`valid`, MVC `input-validation-error`. Il CSS dell'app va adattato quando si passa a `EditForm`.
+- Classi CSS della validazione: Blazor usa `invalid`/`valid`, MVC `input-validation-error`, Bootstrap `is-invalid`. In `05-forms` lo risolve un `FieldCssClassProvider`.
 - Feature uscite in preview e rinominate: la prima preview parlava di `EnvironmentBoundary`, la documentazione attuale di `EnvironmentView`. Verificate tutto sull'SDK con cui presentate.
 
 ## Fonti

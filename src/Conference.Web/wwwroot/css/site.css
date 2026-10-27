@@ -85,3 +85,9 @@ body {
   white-space: nowrap;
   line-height: 60px;
 }
+
+/* ValidationMessage di Blazor: stesso aspetto dei messaggi di asp-validation-for (text-danger). */
+.validation-message {
+  color: var(--bs-danger);
+  font-size: .875em;
+}

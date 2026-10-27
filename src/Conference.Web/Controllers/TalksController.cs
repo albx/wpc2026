@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Conference.Web.Controllers;
 
+// Resta solo la lista: dettaglio e feedback sono pagine Blazor, la griglia passa a QuickGrid in 09-quickgrid.
 [Route("talks")]
 public class TalksController(ConferenceDbContext db) : Controller
 {
@@ -39,49 +40,5 @@ public class TalksController(ConferenceDbContext db) : Controller
         };
 
         return View(model);
-    }
-
-    // GET /talks/3/feedback
-    [HttpGet("{id:int}/feedback")]
-    public async Task<IActionResult> Feedback(int id)
-    {
-        var talk = await db.Talks.FindAsync(id);
-        if (talk is null)
-        {
-            return NotFound();
-        }
-
-        return View(new FeedbackPageViewModel { Talk = talk });
-    }
-
-    // POST /talks/3/feedback
-    [HttpPost("{id:int}/feedback")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Feedback(int id, [FromForm(Name = "Input")] FeedbackInputModel input)
-    {
-        var talk = await db.Talks.FindAsync(id);
-        if (talk is null)
-        {
-            return NotFound();
-        }
-
-        if (!ModelState.IsValid)
-        {
-            return View(new FeedbackPageViewModel { Talk = talk, Input = input });
-        }
-
-        db.Feedbacks.Add(new Feedback
-        {
-            TalkId = id,
-            Rating = input.Rating!.Value,
-            Comment = input.Comment!,
-            AuthorName = string.IsNullOrWhiteSpace(input.AuthorName) ? null : input.AuthorName.Trim(),
-            CreatedAt = DateTime.Now
-        });
-        await db.SaveChangesAsync();
-
-        // Post-Redirect-Get: il messaggio sopravvive al redirect grazie a TempData.
-        TempData["Flash"] = "Grazie per il tuo feedback!";
-        return Redirect($"/talks/{id}");   // la pagina ora è un componente: niente action da nominare
     }
 }

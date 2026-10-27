@@ -1,0 +1,115 @@
+@page "/talks/{Id:int}/feedback"
+@* Era TalksController.Feedback (GET + POST) + Feedback.cshtml. Stesso URL, stesso FeedbackInputModel:
+   GET e POST li gestisce lo stesso componente, il binding lo fa [SupplyParameterFromForm]. *@
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@inject ConferenceDbContext Db
+@inject NavigationManager Navigation
+@inject ITempDataDictionaryFactory TempDataFactory
+
+@if (talk is null)
+{
+    return;
+}
+
+<PageTitle>Feedback – @talk.Title - Contoso Conf 2026</PageTitle>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/talks">Agenda</a></li>
+        <li class="breadcrumb-item"><a href="/talks/@talk.Id">@talk.Title</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Feedback</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Com'è andato "@talk.Title"?</h1>
+
+@* FormName identifica il form nel POST; il token antiforgery lo emette EditForm da solo. *@
+<EditForm EditContext="editContext" FormName="feedback" OnValidSubmit="SaveAsync" class="col-lg-6">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label for="rating" class="form-label"><DisplayName For="() => Input!.Rating" /></label>
+        <InputSelect id="rating" @bind-Value="Input!.Rating" class="form-select">
+            <option value="">Scegli…</option>
+            @for (var i = 5; i >= 1; i--)
+            {
+                <option value="@i">@i – @(new string('★', i))</option>
+            }
+        </InputSelect>
+        <ValidationMessage For="() => Input!.Rating" />
+    </div>
+
+    <div class="mb-3">
+        <label for="comment" class="form-label"><DisplayName For="() => Input!.Comment" /></label>
+        <InputTextArea id="comment" @bind-Value="Input!.Comment" class="form-control" rows="4" />
+        <ValidationMessage For="() => Input!.Comment" />
+    </div>
+
+    <div class="mb-3">
+        <label for="author" class="form-label"><DisplayName For="() => Input!.AuthorName" /></label>
+        <InputText id="author" @bind-Value="Input!.AuthorName" class="form-control" />
+        <ValidationMessage For="() => Input!.AuthorName" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Invia</button>
+    <a class="btn btn-link" href="/talks/@talk.Id">Annulla</a>
+</EditForm>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [CascadingParameter]
+    public HttpContext HttpContext { get; set; } = null!;
+
+    // Equivalente di [FromForm(Name = "Input")]: al POST arriva dal form, al GET è null
+    // e lo crea OnInitializedAsync. Niente "= new()" qui: l'analyzer BL0008 avvisa che
+    // un inizializzatore può essere sovrascritto con null durante il POST.
+    [SupplyParameterFromForm]
+    private FeedbackInputModel? Input { get; set; }
+
+    private Talk? talk;
+    private EditContext editContext = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        editContext = new EditContext(Input);
+        editContext.SetFieldCssClassProvider(new BootstrapFieldCssClassProvider());
+
+        talk = await Db.Talks.FindAsync(Id);
+        if (talk is null)
+        {
+            Navigation.NotFound();
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        Db.Feedbacks.Add(new Feedback
+        {
+            TalkId = Id,
+            Rating = Input!.Rating!.Value,
+            Comment = Input!.Comment!,
+            AuthorName = string.IsNullOrWhiteSpace(Input!.AuthorName) ? null : Input!.AuthorName.Trim(),
+            CreatedAt = DateTime.Now
+        });
+        await Db.SaveChangesAsync();
+
+        // Post-Redirect-Get come prima. Il flash passa ancora dal TempData di MVC
+        // (lo legge FlashMessage.razor): con 06-tempdata diventa [SupplyParameterFromTempData].
+        var tempData = TempDataFactory.GetTempData(HttpContext);
+        tempData["Flash"] = "Grazie per il tuo feedback!";
+        tempData.Save();
+
+        // Con BlazorDisableThrowNavigationException è un 302, senza eccezione.
+        Navigation.NavigateTo($"/talks/{Id}");
+    }
+
+    // Blazor marca i campi con "valid"/"invalid", Bootstrap si aspetta "is-invalid".
+    private sealed class BootstrapFieldCssClassProvider : FieldCssClassProvider
+    {
+        public override string GetFieldCssClass(EditContext editContext, in FieldIdentifier fieldIdentifier) =>
+            editContext.GetValidationMessages(fieldIdentifier).Any() ? "is-invalid" : "";
+    }
+}
