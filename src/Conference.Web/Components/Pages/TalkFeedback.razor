@@ -1,10 +1,8 @@
 @page "/talks/{Id:int}/feedback"
 @* Era TalksController.Feedback (GET + POST) + Feedback.cshtml. Stesso URL, stesso FeedbackInputModel:
    GET e POST li gestisce lo stesso componente, il binding lo fa [SupplyParameterFromForm]. *@
-@using Microsoft.AspNetCore.Mvc.ViewFeatures
 @inject ConferenceDbContext Db
 @inject NavigationManager Navigation
-@inject ITempDataDictionaryFactory TempDataFactory
 
 @if (talk is null)
 {
@@ -59,14 +57,16 @@
     [Parameter]
     public int Id { get; set; }
 
-    [CascadingParameter]
-    public HttpContext HttpContext { get; set; } = null!;
-
     // Equivalente di [FromForm(Name = "Input")]: al POST arriva dal form, al GET è null
     // e lo crea OnInitializedAsync. Niente "= new()" qui: l'analyzer BL0008 avvisa che
     // un inizializzatore può essere sovrascritto con null durante il POST.
     [SupplyParameterFromForm]
     private FeedbackInputModel? Input { get; set; }
+
+    // Equivalente di TempData["Flash"] (.NET 11): a fine richiesta il valore della proprietà
+    // finisce nel cookie di TempData, e dopo il redirect lo legge FlashMessage.razor.
+    [SupplyParameterFromTempData]
+    public string? Flash { get; set; }
 
     private Talk? talk;
     private EditContext editContext = null!;
@@ -96,11 +96,8 @@
         });
         await Db.SaveChangesAsync();
 
-        // Post-Redirect-Get come prima. Il flash passa ancora dal TempData di MVC
-        // (lo legge FlashMessage.razor): con 06-tempdata diventa [SupplyParameterFromTempData].
-        var tempData = TempDataFactory.GetTempData(HttpContext);
-        tempData["Flash"] = "Grazie per il tuo feedback!";
-        tempData.Save();
+        // Post-Redirect-Get come in MVC: lo legge FlashMessage.razor dopo il redirect.
+        Flash = "Grazie per il tuo feedback!";
 
         // Con BlazorDisableThrowNavigationException è un 302, senza eccezione.
         Navigation.NavigateTo($"/talks/{Id}");
