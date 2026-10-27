@@ -19,22 +19,8 @@ public class TalkListViewModel
         Sort != column ? "" : Direction == "asc" ? " ▲" : " ▼";
 }
 
-public class TalkDetailsViewModel
-{
-    public required Talk Talk { get; init; }
-    public bool InMyAgenda { get; init; }
-}
-
 public class FeedbackPageViewModel
 {
     public required Talk Talk { get; init; }
     public FeedbackInputModel Input { get; init; } = new();
-}
-
-public class HomeViewModel
-{
-    public required IReadOnlyList<string> Tracks { get; init; }
-    public required IReadOnlyList<Talk> FeaturedTalks { get; init; }
-    public int TalkCount { get; init; }
-    public int SpeakerCount { get; init; }
 }

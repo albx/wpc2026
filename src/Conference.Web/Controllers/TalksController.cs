@@ -41,27 +41,6 @@ public class TalksController(ConferenceDbContext db) : Controller
         return View(model);
     }
 
-    // GET /talks/3
-    [HttpGet("{id:int}")]
-    public async Task<IActionResult> Details(int id)
-    {
-        var talk = await db.Talks
-            .Include(t => t.Speaker)
-            .Include(t => t.Feedbacks.OrderByDescending(f => f.CreatedAt))
-            .FirstOrDefaultAsync(t => t.Id == id);
-
-        if (talk is null)
-        {
-            return NotFound();
-        }
-
-        return View(new TalkDetailsViewModel
-        {
-            Talk = talk,
-            InMyAgenda = HttpContext.Session.GetMyAgenda().Contains(id)
-        });
-    }
-
     // GET /talks/3/feedback
     [HttpGet("{id:int}/feedback")]
     public async Task<IActionResult> Feedback(int id)
@@ -103,6 +82,6 @@ public class TalksController(ConferenceDbContext db) : Controller
 
         // Post-Redirect-Get: il messaggio sopravvive al redirect grazie a TempData.
         TempData["Flash"] = "Grazie per il tuo feedback!";
-        return RedirectToAction(nameof(Details), new { id });
+        return Redirect($"/talks/{id}");   // la pagina ora è un componente: niente action da nominare
     }
 }

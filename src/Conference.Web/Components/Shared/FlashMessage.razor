@@ -1,0 +1,30 @@
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@inject ITempDataDictionaryFactory TempDataFactory
+@* Ponte provvisorio: il flash lo scrivono ancora i controller MVC (TempData["Flash"]),
+   ma dopo il redirect lo mostra una pagina Blazor. Qui si legge il TempData di MVC a mano;
+   con 06-tempdata lo sostituisce [SupplyParameterFromTempData]. *@
+
+@if (flash is not null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @flash
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Chiudi"></button>
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    public HttpContext HttpContext { get; set; } = null!;
+
+    private string? flash;
+
+    protected override void OnInitialized()
+    {
+        var tempData = TempDataFactory.GetTempData(HttpContext);
+        flash = tempData["Flash"] as string;
+
+        // In MVC lo fa il filtro SaveTempData a fine action; qui nessuno lo farebbe,
+        // e il messaggio ricomparirebbe alla pagina successiva.
+        tempData.Save();
+    }
+}

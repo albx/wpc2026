@@ -1,0 +1,55 @@
+@page "/"
+@* Era HomeController.Index + HomeViewModel: le query passano in OnInitializedAsync. *@
+@inject ConferenceDbContext Db
+
+<PageTitle>Home - Contoso Conf 2026</PageTitle>
+
+<section class="p-5 mb-4 bg-body-tertiary rounded-3">
+    <h1 class="display-5 fw-bold">Contoso Conf 2026</h1>
+    <p class="fs-5">@talkCount talk, @speakerCount speaker, una giornata tutta dedicata a .NET.</p>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        @foreach (var track in tracks)
+        {
+            <TrackBadge Track="@track" />
+        }
+    </div>
+
+    <a class="btn btn-primary btn-lg" href="/talks">Scopri l'agenda</a>
+</section>
+
+<h2 class="h4 mb-3">In evidenza</h2>
+<div class="row g-3">
+    @foreach (var talk in featuredTalks)
+    {
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="mb-2"><TrackBadge Track="@talk.Track" /></div>
+                    <h3 class="h5 card-title">
+                        <a href="/talks/@talk.Id">@talk.Title</a>
+                    </h3>
+                    <p class="card-text">@talk.Abstract</p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <SpeakerCard Speaker="talk.Speaker" />
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<string> tracks = [];
+    private List<Talk> featuredTalks = [];
+    private int talkCount;
+    private int speakerCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        tracks = await Db.Talks.Select(t => t.Track).Distinct().OrderBy(t => t).ToListAsync();
+        featuredTalks = await Db.Talks.Include(t => t.Speaker).OrderBy(t => t.Id).Take(3).ToListAsync();
+        talkCount = await Db.Talks.CountAsync();
+        speakerCount = await Db.Speakers.CountAsync();
+    }
+}

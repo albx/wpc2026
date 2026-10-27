@@ -19,7 +19,7 @@
         @foreach (var talk in Model.Talks)
         {
             <tr>
-                <td><a asp-action="Details" asp-route-id="@talk.Id">@talk.Title</a></td>
+                <td><a href="/talks/@talk.Id">@talk.Title</a></td>
                 <td><component type="typeof(TrackBadge)" render-mode="Static" param-Track="talk.Track" /></td>
                 <td>@talk.Level.ToLabel()</td>
                 <td><component type="typeof(SpeakerCard)" render-mode="Static" param-Speaker="talk.Speaker" /></td>
