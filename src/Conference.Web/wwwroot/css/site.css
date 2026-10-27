@@ -86,7 +86,20 @@ body {
   line-height: 60px;
 }
 
-/* ValidationMessage di Blazor: stesso aspetto dei messaggi di asp-validation-for (text-danger). */
+/* Validazione di Blazor: le classi sono "invalid" e "validation-message", le mettono sia il server
+   sia il JS della validazione client-side (che non passa da FieldCssClassProvider).
+   Qui prendono l'aspetto di is-invalid e text-danger di Bootstrap. */
+.form-control.invalid,
+.form-select.invalid {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.form-control.invalid:focus,
+.form-select.invalid:focus {
+  border-color: var(--bs-form-invalid-border-color);
+  box-shadow: 0 0 0 .25rem rgba(var(--bs-danger-rgb), .25);
+}
+
 .validation-message {
   color: var(--bs-danger);
   font-size: .875em;

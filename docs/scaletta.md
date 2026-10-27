@@ -196,6 +196,13 @@ La trappola vera, verificata su RC3: la Session è la stessa, il formato no. Bla
 
 Si tolgono `jquery.validate` e `jquery.validate.unobtrusive` dal layout. Il form Blazor in static SSR mostra gli errori senza round-trip: lo si dimostra con la tab Network aperta. È attiva di default su ogni form statico con `DataAnnotationsValidator`, sia enhanced sia no.
 
+Si accende con una riga: `<script src="@Assets["_framework/blazor.web.js"]"></script>` in `App.razor`. Le regole arrivano già nell'HTML del server (`data-val-*`, gli stessi attributi di MVC); il JS di Blazor le applica al blur e al submit.
+
+Due cose che si vedono solo dal vivo (verificate su RC3):
+
+- Il JS applica le classi di Blazor (`invalid`, `validation-message`) e ignora il `FieldCssClassProvider`. Il bordo rosso di Bootstrap si ottiene con una regola in `site.css` su `.form-control.invalid`, che vale sia per gli errori del server sia per quelli del browser. Così il provider di `05-forms` diventa superfluo e si cancella.
+- `blazor.web.js` porta con sé l'enhanced navigation. Un link da una pagina Blazor a una pagina MVC (la lista dei talk) prima tenta un fetch, poi scrive in console "Enhanced navigation failed … Falling back to full page load" e ricarica la pagina. Funziona, ma costa una richiesta in più: durante la transizione si può mettere `data-enhance-nav="false"` sui link verso le pagine MVC.
+
 **Demo 4 – opzionale, se avanza tempo: QuickGrid con stato nell'URL (1')**
 
 In .NET 11 paginazione e ordinamento di `QuickGrid` finiscono in query string (`?page=2&sort=Titolo&direction=asc`) e funzionano in static SSR senza interattività. È il sostituto diretto della classica tabella MVC paginata a mano.
@@ -261,7 +268,7 @@ Serve un'app piccola ma "vera", costruita apposta perché ogni novità di .NET 1
 | `05-forms` | `/talks/{id:int}/feedback` diventa `TalkFeedback.razor`: `EditForm` con `FormName`, `[SupplyParameterFromForm]` sullo stesso `FeedbackInputModel`, `InputSelect`/`InputTextArea`/`InputText`, `<DisplayName>` nelle label, `FieldCssClassProvider` per le classi di Bootstrap, `NavigateTo` dopo il salvataggio con `BlazorDisableThrowNavigationException`; le action `Feedback` di MVC cancellate; il flash passa ancora dal TempData di MVC | Atto 2d |
 | `06-tempdata` | Flash con TempData di Blazor: `TalkFeedback.razor` scrive con `[SupplyParameterFromTempData]`, `FlashMessage.razor` nel layout legge con `ITempData.Get`; il layout legge anche il TempData di MVC, perché `MyAgendaController` lo scrive ancora (due store separati) | Atto 3 |
 | `07-session` | `/my-agenda` diventa `MyAgenda.razor` con `[SupplyParameterFromSession]` e un form "Rimuovi" per riga (`@formname="remove-{id}"`); `MyAgendaController` tiene solo il POST di "★ Aggiungi", e `MyAgendaSession` scrive nella busta JSON di Blazor per condividere la chiave | Atto 3 |
-| `08-client-validation` | jQuery rimosso, validazione nativa | Atto 3 |
+| `08-client-validation` | `blazor.web.js` in `App.razor` accende la validazione client-side nativa; jQuery, jQuery Validation e `_ValidationScriptsPartial` cancellati; lo stile di errore passa da `FieldCssClassProvider` a una regola su `.invalid` in `site.css`, perché il JS usa le classi di Blazor | Atto 3 |
 | `09-quickgrid` | Agenda con QuickGrid e stato in URL | Atto 3 (opzionale) |
 
 **Checklist tecnica per il giorno del talk**

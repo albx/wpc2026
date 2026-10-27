@@ -22,7 +22,7 @@
 <h1 class="h3 mb-3">Com'è andato "@talk.Title"?</h1>
 
 @* FormName identifica il form nel POST; il token antiforgery lo emette EditForm da solo. *@
-<EditForm EditContext="editContext" FormName="feedback" OnValidSubmit="SaveAsync" class="col-lg-6">
+<EditForm Model="Input" FormName="feedback" OnValidSubmit="SaveAsync" class="col-lg-6">
     <DataAnnotationsValidator />
 
     <div class="mb-3">
@@ -67,13 +67,9 @@
     public string? Flash { get; set; }
 
     private Talk? talk;
-    private EditContext editContext = null!;
 
     protected override async Task OnInitializedAsync()
     {
-        editContext = new EditContext(Input);
-        editContext.SetFieldCssClassProvider(new BootstrapFieldCssClassProvider());
-
         talk = await Db.Talks.FindAsync(Id);
         if (talk is null)
         {
@@ -98,12 +94,5 @@
 
         // Con BlazorDisableThrowNavigationException è un 302, senza eccezione.
         Navigation.NavigateTo($"/talks/{Id}");
-    }
-
-    // Blazor marca i campi con "valid"/"invalid", Bootstrap si aspetta "is-invalid".
-    private sealed class BootstrapFieldCssClassProvider : FieldCssClassProvider
-    {
-        public override string GetFieldCssClass(EditContext editContext, in FieldIdentifier fieldIdentifier) =>
-            editContext.GetValidationMessages(fieldIdentifier).Any() ? "is-invalid" : "";
     }
 }
