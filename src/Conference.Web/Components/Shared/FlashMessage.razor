@@ -29,8 +29,8 @@
     }
 
     // Il TempData di MVC e quello di Blazor sono due store diversi, con due cookie.
-    // MyAgendaController scrive ancora in quello di MVC: finché non diventa una pagina
-    // (07-session) il layout Blazor li legge tutti e due.
+    // MyAgendaController.Add scrive ancora in quello di MVC: finché esiste, il layout
+    // Blazor li legge tutti e due.
     private string? ReadMvcFlash()
     {
         var mvcTempData = MvcTempDataFactory.GetTempData(HttpContext);
