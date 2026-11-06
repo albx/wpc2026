@@ -11,8 +11,8 @@ export interface Speaker {
 export const alberto: Speaker = {
   name: 'Alberto Mori',
   role: 'Software Developer',
-  company: 'Codice Plastico',
-  companyShort: 'Codice Plastico',
+  company: 'CodicePlastico',
+  companyShort: 'CodicePlastico',
   photo: '/images/alberto.jpg',
   qr: '/images/qr-alberto.svg',
   linkedin: 'https://www.linkedin.com/in/morialberto/',
