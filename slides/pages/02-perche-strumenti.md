@@ -4,7 +4,7 @@ layout: section
 
 # Allora perché siamo qui?
 
-Perché, anche con gli agent, ci serve sapere quali strumenti abbiamo
+Perché anche con gli agent dobbiamo sapere quali strumenti abbiamo
 
 <!--
 Dirlo subito: Claude Code e simili li usiamo ogni giorno, non è un talk contro l'AI.
@@ -49,7 +49,7 @@ Stessa fonte: "The bottleneck has moved", la revisione è diventata il collo di 
   </div>
 </div>
 
-<p class="punch" v-click>Verificare non è gratis: serve sapere com'è fatta la cosa giusta.</p>
+<p class="punch" v-click>Per verificare devi sapere com'è fatta la cosa giusta.</p>
 
 <p class="source">Stack Overflow Developer Survey 2026 (fiducia n=14.304; prima di usare una risposta n=13.162). Campione autoselezionato.</p>
 
