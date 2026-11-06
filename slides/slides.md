@@ -23,3 +23,15 @@ cosa cambia in .NET 11
 <!--
 Presentazione rapida di Alberto e Fabio, poi subito alla domanda.
 -->
+
+---
+layout: section
+---
+
+# GRAZIE A TUTTI!
+
+---
+layout: contacts
+---
+
+# Restiamo in contatto
