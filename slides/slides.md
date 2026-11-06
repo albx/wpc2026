@@ -19,7 +19,7 @@ favicon: /favicon.ico
 
 # Modernizzare un'app MVC con Blazor
 
-cosa cambia in .NET 11
+Cosa cambia in .NET 11
 
 <!--
 Presentazione rapida di Alberto e Fabio, poi subito alla domanda.
@@ -35,6 +35,14 @@ src: ./pages/02-perche-strumenti.md
 
 ---
 src: ./pages/03-parenti-stretti.md
+---
+
+---
+src: ./pages/04-internals-razor.md
+---
+
+---
+src: ./pages/06-atto1-hosting.md
 ---
 
 ---

@@ -21,6 +21,17 @@ h1 {
   letter-spacing: -0.5px;
 }
 
+.lead {
+  margin-top: 56px;
+  font-size: 38px;
+  line-height: 1.3;
+  max-width: 1080px;
+}
+
+.lead p {
+  margin: 0 0 40px;
+}
+
 h1 code {
   color: inherit;
   font-family: inherit;
@@ -31,6 +42,13 @@ p code, li code, .text code {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.86em;
   color: #5c2d91;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  margin-top: 40px;
 }
 
 .compare {
@@ -50,9 +68,28 @@ p code, li code, .text code {
   line-height: 1.3;
 }
 
+.compare > div.now {
+  border-top-color: var(--wpc-red);
+}
+
 .compare h3 {
   margin: 0 0 14px;
   font-size: 34px;
+  font-weight: 700;
+}
+
+.compare ul {
+  margin: 0;
+  padding-left: 22px;
+  list-style: disc;
+}
+
+.compare li {
+  margin-bottom: 8px;
+}
+
+.compare .takeaway {
+  margin: 14px 0 0;
   font-weight: 700;
 }
 
@@ -66,11 +103,19 @@ p code, li code, .text code {
   font-size: 15px;
 }
 
+.source code {
+  font-size: 14px;
+}
+
 .punch {
   margin: 26px 0 0;
   font-size: 30px;
   font-weight: 700;
   line-height: 1.2;
+}
+
+.punch code {
+  font-weight: 400;
 }
 
 .stats {
@@ -92,6 +137,177 @@ p code, li code, .text code {
   margin-top: 14px;
   font-size: 27px;
   line-height: 1.25;
+}
+
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 52px;
+}
+
+.funnel > div {
+  display: grid;
+  grid-template-columns: 200px 1fr 90px;
+  align-items: center;
+}
+
+.funnel span {
+  font-size: 28px;
+}
+
+.funnel i {
+  display: block;
+  grid-column: 2;
+  height: 40px;
+  border-radius: 0 4px 4px 0;
+  background: var(--wpc-red);
+}
+
+.funnel b {
+  grid-column: 3;
+  font-size: 38px;
+  text-align: right;
+}
+
+.pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.pipeline small {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 21px;
+}
+
+.pipeline code,
+.flow code,
+.twins code {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.pipeline .shared,
+.pipeline .fork {
+  padding: 13px 18px;
+  border-radius: 6px;
+}
+
+.pipeline .shared {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #f6f7f9;
+  border-left: 5px solid var(--wpc-red);
+}
+
+.pipeline .fork {
+  border: 1px solid #d5d7dc;
+}
+
+.pipeline .shared > code,
+.pipeline .lane > code {
+  padding: 4px 9px;
+  background: #fff;
+  border: 1px solid #d5d7dc;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.pipeline .lane {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pipeline .lane b {
+  width: 72px;
+  flex: none;
+  font-size: 22px;
+}
+
+.pipeline small code {
+  font-size: 18px;
+}
+
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 34px 0 26px;
+}
+
+.flow > span {
+  font-size: 30px;
+}
+
+.flow code {
+  padding: 8px 12px;
+  background: #f6f7f9;
+  border: 1px solid #d5d7dc;
+  border-radius: 4px;
+  font-size: 19px;
+}
+
+.flow > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slidev-code-wrapper {
+  margin-top: 16px;
+}
+
+.two-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 14px;
+  font-size: 23px;
+}
+
+.two-code .slidev-code {
+  --slidev-code-font-size: 15px;
+  --slidev-code-line-height: 23px;
+  --slidev-code-padding: 12px;
+}
+
+.two-code .slidev-code-wrapper {
+  margin-top: 6px;
+}
+
+.twins {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.twins > div {
+  display: grid;
+  grid-template-columns: 130px 1fr 1fr;
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e3e4e8;
+}
+
+.twins .head {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.twins b {
+  font-size: 26px;
+}
+
+.twins code {
+  font-size: 16px;
 }
 
 .blogshot {
@@ -116,4 +332,147 @@ p code, li code, .text code {
 .punch.big {
   margin-top: 48px;
   font-size: 38px;
+}
+
+.versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 30px;
+  font-size: 24px;
+}
+
+.versus .slidev-code {
+  --slidev-code-font-size: 18px;
+  --slidev-code-line-height: 26px;
+}
+
+.versus .slidev-code-wrapper {
+  margin-top: 8px;
+}
+
+.verdict {
+  margin: 28px 0 0;
+  padding-left: 18px;
+  border-left: 6px solid var(--wpc-red);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.verdict code {
+  font-size: 0.82em;
+  font-weight: 400;
+}
+
+.compare.tight {
+  margin-top: 22px;
+  margin-right: 0;
+}
+
+.compare.tight > div {
+  padding: 14px 20px;
+  border-top-width: 3px;
+  font-size: 24px;
+}
+
+.items.compact {
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.recap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 34px;
+}
+
+.recap > div {
+  padding: 18px 20px;
+  background: #f6f7f9;
+  border-top: 5px solid var(--wpc-red);
+  border-radius: 4px;
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+.recap h3 {
+  margin: 0 0 14px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.recap ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.recap li {
+  margin-bottom: 9px;
+}
+
+.recap code {
+  font-size: 0.78em;
+  overflow-wrap: anywhere;
+}
+
+.recap .note {
+  margin: 16px 0 0;
+  font-size: 21px;
+}
+
+.morph {
+  display: grid;
+  grid-template-columns: 520px minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 22px;
+  font-size: 23px;
+}
+
+.morph .slidev-code {
+  --slidev-code-font-size: 22px;
+  --slidev-code-line-height: 31px;
+}
+
+.morph .slidev-code-wrapper {
+  margin-top: 8px;
+}
+
+.morph-side {
+  align-self: center;
+  font-size: 34px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.morph-side p {
+  margin: 0;
+}
+
+.morph-side .eq {
+  font-size: 44px;
+  font-weight: 700;
+}
+
+.morph-side .morph-question {
+  margin-top: 44px;
+  font-weight: 700;
+}
+
+.verdict.tree-remark {
+  margin-top: 22px;
+  font-size: 25px;
+}
+
+.big-code {
+  margin-top: 60px;
+}
+
+.big-code .slidev-code {
+  --slidev-code-font-size: 28px;
+  --slidev-code-line-height: 44px;
+  --slidev-code-padding: 24px 28px;
 }
