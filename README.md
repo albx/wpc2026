@@ -7,7 +7,7 @@ Partiremo da un'app reale e la porteremo a Blazor, tappa per tappa: layout, view
 
 ## Come usare il repository
 
-Le slide del talk sono in `slides/` e usano [Slidev](https://sli.dev). Puoi lavorarci dentro il dev container, che non richiede Node sulla tua macchina, oppure direttamente in locale.
+Le slide del talk sono in `slides/` e usano [Slidev](https://sli.dev). `slides/slides.md` contiene la configurazione, la copertina e l'indice; le altre slide sono in `slides/pages/`, un file per ogni blocco del talk. Puoi lavorarci dentro il dev container, che non richiede Node sulla tua macchina, oppure direttamente in locale.
 
 ### Dentro il dev container
 
