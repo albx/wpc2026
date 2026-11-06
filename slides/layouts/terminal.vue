@@ -39,9 +39,9 @@ onBeforeUnmount(() => clearTimeout(timer))
     </div>
     <div class="screen">
       <div class="header">
-        <pre class="mascot"> ▐▛███▜▌
-▝▜█████▛▘
-  ▘▘ ▝▝</pre>
+        <svg class="mascot" viewBox="0 0 18 12" role="img" aria-label="Claude Code" shape-rendering="crispEdges">
+          <path fill="#d77757" d="M3 0h12v2h-12zM3 2h2v2h-2zM6 2h6v2h-6zM13 2h2v2h-2zM1 4h16v2h-16zM3 6h12v2h-12zM4 8h1v2h-1zM6 8h1v2h-1zM11 8h1v2h-1zM13 8h1v2h-1z" />
+        </svg>
         <div>
           <div><b>Claude Code</b> <span class="dim">v2.1.319</span></div>
           <div class="dim">Opus 5.5</div>
@@ -106,10 +106,9 @@ onBeforeUnmount(() => clearTimeout(timer))
   gap: 28px;
 }
 .mascot {
-  margin: 0;
-  color: #d77757;
-  font-family: inherit;
-  line-height: 1.2;
+  flex: none;
+  width: 151px;
+  height: 101px;
 }
 .dim {
   color: #77777a;
