@@ -5,12 +5,25 @@
     "ghcr.io/devcontainers/features/dotnet:2": {
       "version": "11.0.100-rc.3.26522.148"
     },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
     "ghcr.io/devcontainers/features/git:1": {},
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   "containerEnv": {
     "DOTNET_NOLOGO": "true",
     "DOTNET_CLI_TELEMETRY_OPTOUT": "true"
+  },
+  "mounts": [
+    "source=wpc2026-slides-node-modules,target=${containerWorkspaceFolder}/slides/node_modules,type=volume"
+  ],
+  "forwardPorts": [3030],
+  "portsAttributes": {
+    "3030": {
+      "label": "Slidev",
+      "onAutoForward": "openBrowser"
+    }
   },
   "customizations": {
     "vscode": {
@@ -21,5 +34,5 @@
       ]
     }
   },
-  "postCreateCommand": "dotnet --info"
+  "postCreateCommand": "dotnet --info && sudo chown vscode slides/node_modules && cd slides && npm ci"
 }
