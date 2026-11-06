@@ -1,0 +1,19 @@
+{
+  "name": "wpc2026-slides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --open",
+    "build": "slidev build",
+    "export": "slidev export --output dist/ModernizzareMvcConBlazor.pdf"
+  },
+  "dependencies": {
+    "@fontsource/carlito": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@slidev/cli": "^53.0.0",
+    "vue": "^3.5.45"
+  },
+  "devDependencies": {
+    "playwright-chromium": "^1.65.0"
+  }
+}
