@@ -14,6 +14,7 @@ transition: fade
 drawings:
   enabled: false
 download: false
+favicon: /favicon.ico
 ---
 
 # Modernizzare un'app MVC con Blazor
