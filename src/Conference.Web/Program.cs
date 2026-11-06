@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddValidation();
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorComponents();   // Blazor in static SSR, accanto a MVC
 builder.Services.AddDbContext<ConferenceDbContext>(options =>
