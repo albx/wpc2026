@@ -3,6 +3,7 @@
     <img class="overnet" src="/images/overnet-white.png" alt="Overnet">
     <img class="wpc" src="/images/wpc2026.png" alt="WPC 2026">
     <slot />
+    <ReviewMarker />
   </div>
 </template>
 

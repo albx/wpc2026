@@ -9,6 +9,7 @@ const { $page } = useSlideContext()
   <div class="light-frame">
     <div v-if="strip" class="strip" />
     <slot />
+    <ReviewMarker />
     <img class="wpc" src="/images/wpc2026.png" alt="WPC 2026">
     <footer>
       <img src="/images/overnet-color.png" alt="Overnet">
