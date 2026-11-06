@@ -1,6 +1,7 @@
 ---
 title: "Modernizzare un'app MVC con Blazor: cosa cambia in .NET 11"
 info: WPC 2026 – Alberto Mori e Fabio Spaziani
+layout: cover
 theme: none
 colorSchema: light
 aspectRatio: 16/9
@@ -16,3 +17,9 @@ download: false
 ---
 
 # Modernizzare un'app MVC con Blazor
+
+cosa cambia in .NET 11
+
+<!--
+Presentazione rapida di Alberto e Fabio, poi subito alla domanda.
+-->
