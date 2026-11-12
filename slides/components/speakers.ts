@@ -8,13 +8,15 @@ export interface Speaker {
   linkedin: string
 }
 
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+
 export const alberto: Speaker = {
   name: 'Alberto Mori',
   role: 'Software Developer',
   company: 'CodicePlastico',
   companyShort: 'CodicePlastico',
-  photo: '/images/alberto.jpg',
-  qr: '/images/qr-alberto.svg',
+  photo: asset('images/alberto.jpg'),
+  qr: asset('images/qr-alberto.svg'),
   linkedin: 'https://www.linkedin.com/in/morialberto/',
 }
 
@@ -23,7 +25,7 @@ export const fabio: Speaker = {
   role: 'Software Developer',
   company: 'Ellycode',
   companyShort: 'Ellycode',
-  photo: '/images/fabio.jpg',
-  qr: '/images/qr-fabio.svg',
+  photo: asset('images/fabio.jpg'),
+  qr: asset('images/qr-fabio.svg'),
   linkedin: 'https://www.linkedin.com/in/fabio-spaz/',
 }
