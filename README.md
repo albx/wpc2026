@@ -14,7 +14,7 @@ Le slide del talk sono in `slides/` e usano [Slidev](https://sli.dev). `slides/s
 Requisiti: Docker e VS Code con l'estensione Dev Containers.
 
 1. Apri il repository in VS Code.
-2. Esegui il comando **Dev Containers: Reopen in Container**. La prima volta richiede alcuni minuti e installa .NET 11 RC3, Node 22 e le dipendenze delle slide.
+2. Esegui il comando **Dev Containers: Reopen in Container**. La prima volta richiede alcuni minuti e installa .NET 11, Node 22 e le dipendenze delle slide.
 3. Nel terminale di VS Code avvia le slide:
 
    ```sh
