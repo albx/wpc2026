@@ -22,7 +22,7 @@ Il layout usa `ViewData["Title"]`, la section `Scripts` e un banner `<environmen
 
 ### Avvio
 
-Serve l'SDK .NET 11 RC3, fissato in `global.json`. È già installato nel devcontainer.
+Serve l'SDK .NET 11, fissato in `global.json`. È già installato nel devcontainer.
 
 ```bash
 dotnet run --project src/Conference.Web
