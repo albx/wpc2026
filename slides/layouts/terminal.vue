@@ -2,22 +2,30 @@
 import { useNav, useSlideContext } from '@slidev/client'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
+const props = defineProps<{ prompt?: string | string[] }>()
 const { $clicks, $renderContext } = useSlideContext()
 const { isPrintMode } = useNav()
 
-const prompt = 'migra la mia solution da mvc a blazor'
+// `prompt` in frontmatter: stringa o lista di righe. Senza, è la frase della gag.
+const lines = computed<string[]>(() => {
+  const p = props.prompt ?? 'migra la mia solution da mvc a blazor'
+  return Array.isArray(p) ? p : [p]
+})
+const prompt = computed(() => lines.value.join('\n'))
+const multiline = computed(() => lines.value.length > 1)
 const typed = ref(0)
 let timer: ReturnType<typeof setTimeout> | undefined
 
 // Solo nella slide live c'è l'animazione: export e panoramica mostrano la frase intera.
 const isLive = computed(() => !isPrintMode.value && ['slide', 'presenter'].includes($renderContext.value))
-const text = computed(() => prompt.slice(0, isLive.value ? typed.value : prompt.length))
+const text = computed(() => prompt.value.slice(0, isLive.value ? typed.value : prompt.value.length))
 
 function typeNext() {
-  if (typed.value >= prompt.length)
+  if (typed.value >= prompt.value.length)
     return
   typed.value++
-  timer = setTimeout(typeNext, 45 + Math.random() * 60)
+  const delay = multiline.value ? 12 + Math.random() * 18 : 45 + Math.random() * 60
+  timer = setTimeout(typeNext, delay)
 }
 
 watch($clicks, (clicks) => {
@@ -48,9 +56,9 @@ onBeforeUnmount(() => clearTimeout(timer))
           <div class="dim">~/repos/Conference.Web</div>
         </div>
       </div>
-      <div class="input">
+      <div class="input" :class="{ multiline }">
         <span class="chevron">&gt;</span>
-        <span class="text">{{ text }}</span><span class="cursor" />
+        <span class="text">{{ text }}<span class="cursor" /></span>
       </div>
       <div class="hint dim">? for shortcuts</div>
     </div>
@@ -123,10 +131,29 @@ onBeforeUnmount(() => clearTimeout(timer))
   border-radius: 10px;
   white-space: pre;
 }
+.input.multiline {
+  align-items: flex-start;
+  margin-top: 32px;
+  padding: 18px 20px;
+  font-size: 22px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.input.multiline .cursor {
+  width: 12px;
+  height: 26px;
+  vertical-align: -5px;
+}
+.input.multiline .text {
+  flex: 1;
+  min-width: 0;
+}
 .chevron {
   margin-right: 18px;
 }
 .cursor {
+  display: inline-block;
+  vertical-align: -6px;
   width: 15px;
   height: 34px;
   margin-left: 2px;
