@@ -46,5 +46,9 @@ src: ./pages/06-atto1-hosting.md
 ---
 
 ---
+src: ./pages/07-quando-migrare.md
+---
+
+---
 src: ./pages/99-chiusura.md
 ---
