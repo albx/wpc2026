@@ -1,6 +1,5 @@
 ---
 layout: section
-review: Alberto
 ---
 
 # Atto 1: hosting
@@ -12,7 +11,6 @@ Un solo processo, due modelli di UI
 -->
 
 ---
-review: Alberto
 ---
 
 # Com'era, com'è
@@ -47,7 +45,6 @@ Un componente Razor è un endpoint come un'action: stessa pipeline, stesso routi
 -->
 
 ---
-review: Alberto
 ---
 
 # Un solo `Program.cs`
@@ -59,7 +56,6 @@ Prima tutto il file, poi i servizi, poi i due mondi affiancati negli endpoint. S
 -->
 
 ---
-review: Alberto
 ---
 
 # Tre modi per far entrare un componente
