@@ -158,7 +158,7 @@ Anche HttpContext è lo stesso tipo: in MVC è una proprietà del controller, in
 </div>
 </div>
 
-<p class="verdict" v-click>Il linguaggio è lo stesso e il compilatore pure. Cambia da dove arrivano i dati, e <code>_ViewImports.cshtml</code> diventa <code>_Imports.razor</code>.</p>
+<p class="verdict" v-click>Il linguaggio è lo stesso e il compilatore pure. Cambia da dove arrivano i dati.</p>
 
 <!--
 Il markup si copia quasi riga per riga. Entrambi i tipi di file passano dallo stesso compilatore Razor (RazorSourceGenerator), nella stessa DLL.

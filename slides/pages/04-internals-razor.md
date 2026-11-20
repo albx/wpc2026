@@ -111,7 +111,7 @@ La view non scrive direttamente sullo stream: Output è un ViewBufferTextWriter 
 ---
 ---
 
-# Stessa strada fino all'endpoint
+# Stessa strada, per ogni richiesta HTTP
 
 <div class="pipeline">
   <div class="shared">
@@ -121,7 +121,7 @@ La view non scrive direttamente sullo stream: Output è un ViewBufferTextWriter 
   <div class="fork" v-click>
     <small>Dopo <code>endpoint.RequestDelegate</code> le strade si dividono</small>
     <div class="lane"><b>MVC</b><code>ControllerActionInvoker</code><code>ViewResult</code><code>RazorView</code><code>ExecuteAsync()</code><code>ViewBuffer</code></div>
-    <div class="lane"><b>Blazor</b><code>RazorComponentEndpointInvoker</code><code>EndpointHtmlRenderer</code><code>BuildRenderTree()</code><code>albero di frame</code></div>
+    <div class="lane"><b>Blazor SSR</b><code>RazorComponentEndpointInvoker</code><code>EndpointHtmlRenderer</code><code>BuildRenderTree()</code><code>albero di frame*</code></div>
   </div>
   <div class="shared" v-click>
     <small>E si ritrovano in uscita</small>
@@ -129,11 +129,12 @@ La view non scrive direttamente sullo stream: Output è un ViewBufferTextWriter 
   </div>
 </div>
 
-<p class="source">Sorgente dotnet/aspnetcore, .NET 11 RC3.</p>
+<p class="source">* Vale anche per il prerender. Dopo, Blazor Server passa da un circuito SignalR (<code>RemoteRenderer</code>) e WebAssembly gira nel browser (<code>WebAssemblyRenderer</code>): niente pipeline HTTP.<br>Sorgente dotnet/aspnetcore, .NET 11 RC3.</p>
 
 <!--
 Commento nel sorgente Blazor sul buffer: "Matches MVC's MemoryPoolHttpResponseStreamWriterFactory.DefaultBufferSize".
 @page diventa [Route], poi RoutePatternFactory.Parse, poi RouteEndpoint: gli stessi di MVC. Per questo [Authorize] funziona senza codice dedicato.
+Se chiedono di Server e WASM: dopo il prerender Blazor Server usa RemoteRenderer su un circuito SignalR (/_blazor), manda diff e non HTML, scope DI per circuito, niente HttpContext affidabile; [Authorize] lo gestisce AuthorizeRouteView. WASM usa WebAssemblyRenderer nel browser: niente Kestrel, middleware né HttpContext. In comune resta BuildRenderTree() e l'albero di frame.
 -->
 
 ---

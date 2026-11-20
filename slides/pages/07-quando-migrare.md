@@ -1,10 +1,10 @@
 
-# Cosa resta tra MVC e Blazor
+# Il lavoro che .NET 11 non fa per te
 
-<div class="compare">
+<div class="compare centered">
 <div v-click>
 
-### Le scuse che .NET 11 ha tolto
+### Cosa abbiamo già
 
 - TempData e Session nello static SSR
 - Validazione nel browser, senza interattività
@@ -14,7 +14,7 @@
 </div>
 <div v-click class="now">
 
-### Quello che resta da fare a mano
+### Cosa non abbiamo
 
 - Filtri MVC, che sulle pagine non girano
 - Model binder e value provider custom
@@ -32,21 +32,19 @@ Confrontato con "What's new in ASP.NET Core 11" alla GA (10 novembre 2026).
 Colonna sinistra, tutto nelle release notes: TempData ([SupplyParameterFromTempData], ITempData a cascata), Session ([SupplyParameterFromSession]), validazione client-side attiva di default con DataAnnotationsValidator, QuickGrid con page/sort/direction in query string, EnvironmentView (stessa semantica dell'EnvironmentTagHelper), CacheView, DisplayName. C'è anche la validazione asincrona.
 Colonna destra: le release notes non parlano di filtri per i componenti né di binder custom, quindi restano come prima. I filtri li abbiamo provati su RC3: nessun errore, semplicemente non girano. Si portano in middleware, policy di autorizzazione o nel componente.
 TempData e Session separati tra MVC e Blazor: provato su RC3, le note GA non dicono nulla. Ricontrollare sull'SDK GA prima del talk.
-Da qui il "non migrate": ogni voce a destra si risolve bene su una pagina, male su cento.
+Da qui la slide successiva: ogni voce a destra si risolve bene su una pagina, male su cento.
 -->
 
 ---
 layout: section
 ---
 
-# Non migrate.
-
-Aggiungete Blazor accanto a MVC e spostate una pagina solo quando dovete metterci mano.
+# Quando ha senso migrare?
 
 <!--
-BOZZA. [Fabio + Alberto, min 40-46] Conseguenza della slide prima: se nessun blocco ferma una pagina sola, non serve spostarle tutte. Tesi volutamente provocatoria, dopo quaranta minuti passati a mostrare come si migra.
+BOZZA. [Fabio + Alberto, min 40-46] Conseguenza della slide prima: se nessun blocco ferma una pagina sola, non serve spostarle tutte.
 Il senso: "migrare" fa pensare a un progetto con un inizio e una fine. Dal .NET 8 non serve: MVC e Blazor stanno nello stesso Program.cs, sulla stessa pipeline, con lo stesso routing. L'app può restare a metà per anni e va bene così.
-La domanda giusta non è "quando migro?" ma "questa pagina, oggi, la tocco?".
+La risposta alla domanda del titolo: quando devi mettere mano a quella pagina. La domanda vera diventa "questa pagina, oggi, la tocco?".
 -->
 
 ---
@@ -64,8 +62,6 @@ La domanda giusta non è "quando migro?" ma "questa pagina, oggi, la tocco?".
   </div>
   <div class="x-axis">Quanto codice MVC custom hai: filtri, model binder, convenzioni →</div>
 </div>
-
-<p class="punch" v-click>Su quattro casi, solo uno è «migra».</p>
 
 <!--
 BOZZA. Assi scelti apposta: non "quanto è vecchia l'app" ma quanto ti costa uscire da MVC (asse x) e quanto ci guadagni (asse y).
@@ -89,18 +85,14 @@ Chiedere alla sala in quale quadrante si riconosce.
     .NET 8 le ha messe nello stesso Program.cs, .NET&nbsp;10 ha portato <code>NotFound()</code>, .NET&nbsp;11 TempData, Session e validazione nel browser.
   </div>
   <div v-click>
-    <h3>Le trappole non fanno rumore</h3>
-    Filtri MVC, TempData e Session al confine: il compilatore tace, se ne accorge un test sulla pagina.
-  </div>
-  <div v-click>
     <h3>L'agent è bravo quanto il brief</h3>
     Se conosci partenza e destinazione, sai cosa chiedergli e sai controllare quello che ti restituisce.
   </div>
 </div>
 
 <!--
-BOZZA. [Entrambi, min 46-48] Quattro frasi, una per blocco del talk: parenti stretti, hosting e .NET 11, trappole, agent.
-Sul secondo blocco: ogni release ha tolto un pezzo della distanza. .NET 9 ha aggiunto il render mode per pagina, .NET 10 NavigationManager.NotFound() per le 404 in static SSR. Quello che resta è nella slide "Cosa resta tra MVC e Blazor".
+BOZZA. [Entrambi, min 46-48] Tre frasi, una per blocco del talk: parenti stretti, hosting e .NET 11, agent.
+Sul secondo blocco: ogni release ha tolto un pezzo della distanza. .NET 9 ha aggiunto il render mode per pagina, .NET 10 NavigationManager.NotFound() per le 404 in static SSR. Quello che resta è nella slide "Il lavoro che .NET 11 non fa per te".
 L'ultima chiude il discorso dell'inizio (Toub, "per verificare devi sapere com'è fatta la cosa giusta").
 Le novità .NET 11 sono da ricontrollare sulla GA.
 -->
