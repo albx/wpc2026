@@ -7,7 +7,7 @@ import { alberto, fabio } from '../components/speakers'
     <div class="content">
       <slot />
       <div class="people">
-        <a v-for="s in [fabio, alberto]" :key="s.name" class="person" :href="s.linkedin" target="_blank">
+        <a v-for="s in [alberto, fabio]" :key="s.name" class="person" :href="s.linkedin" target="_blank">
           <img class="qr" :src="s.qr" :alt="`LinkedIn di ${s.name}`">
           <div class="who">
             <img class="photo" :src="s.photo" :alt="s.name">
